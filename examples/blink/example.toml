@@ -1,0 +1,9 @@
+# LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino
+# What `paperboat example` lists, and what opens: the flow blink.psf beside this file.
+kind        = "simplicial"
+app         = "simplicial"
+name        = "Blink"
+description = "The Uno's own light blinks as fast as a slider says. It needs no other parts"
+
+[[check]]
+pending = "the flow runs until it is stopped, so a run without a window never ends"

@@ -21,6 +21,13 @@ source   = { path = "engine/toolkit/toolkit-for-arduino" }
 
 [[addon]]
 kind        = "example"
+name        = "blink"
+description = "The Uno's own light blinks as fast as a slider says. It needs no other parts"
+app         = "simplicial"
+source      = { path = "examples/blink" }
+
+[[addon]]
+kind        = "example"
 name        = "motor-speed"
 description = "A knob sets the speed of a motor: a PID drives it and an encoder measures it"
 app         = "simplicial"

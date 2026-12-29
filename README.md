@@ -21,10 +21,12 @@ paperboat app install simplicial
 paperboat package install toolkit-for-arduino
 ```
 
-Open a flow in Simplicial, choose **Arduino Uno R3** at **Run settings › Target › Runs on**, and press **Run** or
-**Upload**. Run keeps the computer following the board; Upload leaves the program on it. One flow to start from comes
-with the package, the example **Motor speed**, with the Uno chosen already: press Ctrl K (⌘ K on a Mac) in Simplicial
-and type its name.
+Start with the example **Blink**, which needs the Uno alone: in Simplicial press Ctrl K (⌘ K on a Mac), type its name
+and press Enter, then plug in the Uno and press **Run**. Its light blinks as fast as the slider on the Board says. A
+second example, **Motor speed**, is for a motor with an encoder.
+
+For a flow of your own, choose **Arduino Uno R3** at **Run settings › Target › Runs on**, and press **Run** or
+**Upload**. Run keeps the computer following the board; Upload leaves the program on it.
 
 ## Check
 
