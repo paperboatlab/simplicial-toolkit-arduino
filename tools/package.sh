@@ -24,7 +24,13 @@ git -C "$root" archive HEAD paperboat-package.toml LICENSE README.md engine exam
 git -C "$root" archive HEAD paperboat-package.toml library tools/library.sh engine | tar -x -C "$tree/build"
 header=engine/boards/include/paperboat/boards/board_protocol.h
 mkdir -p "$tree/simplicial/$(dirname "$header")"
-curl -fsSL -o "$tree/simplicial/$header" "https://raw.githubusercontent.com/paperboatlab/simplicial/v$host/$header"
+raw=https://raw.githubusercontent.com/paperboatlab/simplicial
+if ! curl -fsSL -o "$tree/simplicial/$header" "$raw/v$host/$header"; then
+  # that Simplicial isn't released yet: its main has the line, but a release's files are never built with it
+  [ "${GITHUB_REF_TYPE:-}" != tag ] || exit 1
+  echo "package.sh: Simplicial $host isn't released: the line is taken from its main" >&2
+  curl -fsSL -o "$tree/simplicial/$header" "$raw/main/$header"
+fi
 if [ -z "${AVR_GCC:-}" ]; then
   "$root/tools/compiler.sh" "$tree/avr-gcc"
   AVR_GCC="$tree/avr-gcc"

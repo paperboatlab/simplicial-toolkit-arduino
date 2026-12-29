@@ -16,8 +16,13 @@ mkdir -p "${1:-$board}"
 out="$(cd "${1:-$board}" && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-# as Simplicial names it in a build
-cp "$SIMPLICIAL/engine/boards/include/paperboat/boards/board_protocol.h" "$work/simplicial_protocol.h"
+# as Simplicial writes it into a build of this board: what the board's file says of the line comes first. The library
+# is compiled with these, so a program can't send more signals than it has room for
+said() { sed -n "s/^$1 *= *\([0-9][0-9]*\).*/\1/p" "$board/../targets/uno-r3.toml"; }
+{
+  printf '#define SBP_BAUD %s\n#define SBP_SIGNALS %s\n' "$(said baud)" "$(said signals)"
+  cat "$SIMPLICIAL/engine/boards/include/paperboat/boards/board_protocol.h"
+} >"$work/simplicial_protocol.h"
 
 objects=""
 for source in "$root"/library/*.cpp; do

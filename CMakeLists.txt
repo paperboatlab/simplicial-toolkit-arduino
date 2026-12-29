@@ -47,7 +47,7 @@ if(NOT library)
     OUTPUT ${library}
     COMMAND ${CMAKE_COMMAND} -E env AVR_GCC=${AVR_GCC} SIMPLICIAL=${SIMPLICIAL}
             ${CMAKE_CURRENT_SOURCE_DIR}/tools/library.sh ${CMAKE_CURRENT_BINARY_DIR}/library
-    DEPENDS ${library_sources} ${BOARD}/simplicial.h tools/library.sh
+    DEPENDS ${library_sources} ${BOARD}/simplicial.h ${BOARD}/../targets/uno-r3.toml tools/library.sh
             ${SIMPLICIAL}/engine/boards/include/paperboat/boards/board_protocol.h
     VERBATIM)
 endif()
