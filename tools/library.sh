@@ -21,7 +21,7 @@ objects=""
 for source in "$root"/library/*.cpp; do
   object="$work/$(basename "$source" .cpp).o"
   "$AVR_GCC/bin/avr-g++" -mmcu=atmega328p -DF_CPU=16000000UL -std=gnu++17 -Os -ffunction-sections -fdata-sections \
-    -fno-exceptions -fno-threadsafe-statics -Wall -Wextra -Werror -I"$board" -I"$work" -c "$source" -o "$object"
+    -fno-exceptions -fno-threadsafe-statics -mrelax -Wall -Wextra -Werror -I"$board" -I"$work" -c "$source" -o "$object"
 
   # Never strip these: it would drop the names (__do_copy_data, __do_clear_bss, __do_global_ctors) by which an object
   # asks the start code to set up its memory and run its constructors

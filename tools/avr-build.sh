@@ -16,7 +16,7 @@ mkdir -p "$out"
 cp "$SIMPLICIAL/engine/boards/include/paperboat/boards/board_protocol.h" "$out/simplicial_protocol.h"
 
 flags="-mmcu=atmega328p -DF_CPU=16000000UL -std=${STD:-gnu++17} ${OPT:--Os} -flto -ffunction-sections -fdata-sections
-  -fno-exceptions -fno-threadsafe-statics -Wall -Wextra -Werror -I$lib -I$out ${DEFS:-}"
+  -fno-exceptions -fno-threadsafe-statics -mrelax -Wall -Wextra -Werror -I$lib -I$out ${DEFS:-}"
 
 "$AVR_GCC/bin/avr-g++" $flags -c "$lib/simplicial_main.cpp" -o "$out/main.o"
 
