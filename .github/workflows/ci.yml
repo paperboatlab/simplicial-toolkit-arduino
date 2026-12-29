@@ -5,6 +5,8 @@ on:
   pull_request:
   push:
     branches: [main, dev]
+  # by hand, after a release: "clean" then installs what is published, by name, as a person does
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -83,14 +85,16 @@ jobs:
       - name: The newest releases of Paperboat and Simplicial, and the board's tools
         env:
           GH_TOKEN: ${{ github.token }}
+          PUBLISHED: ${{ github.event_name == 'workflow_dispatch' }}
         run: tools/fetch.sh "$RUNNER_TEMP/packages"
       - name: The package, as a release has it
+        if: github.event_name != 'workflow_dispatch'
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP"/packages/paperboat-cli_*.deb
           tools/package.sh "$RUNNER_TEMP/packages"
       - name: The emulated Uno
         run: |
-          sudo apt-get install -y --no-install-recommends ninja-build cmake g++ gcc-avr avr-libc binutils-avr libelf-dev
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ gcc-avr avr-libc binutils-avr libelf-dev
           git init -q "$RUNNER_TEMP/simavr"
           git -C "$RUNNER_TEMP/simavr" fetch -q --depth 1 https://github.com/buserror/simavr 56ceb63de7a9529f24eddd3f5114c6a38fb3a1ae
           git -C "$RUNNER_TEMP/simavr" checkout -q FETCH_HEAD

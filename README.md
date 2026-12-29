@@ -49,7 +49,7 @@ cmake --build build/board -j4 && ctest --test-dir build/board
 
 [![ci](https://github.com/paperboatlab/simplicial-toolkit-for-arduino/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/paperboatlab/simplicial-toolkit-for-arduino/actions/workflows/ci.yml?query=branch%3Adev)
 tries the board's library and the written programs in the emulator, and the install on clean Fedora, Ubuntu and Debian
-(`tools/try-clean.sh`; `tools/try-mac.sh` on a Mac).
+(`tools/try-clean.sh`; `tools/try-mac.sh` on a Mac). Run by hand, it installs what is published instead, by name.
 
 ## Licence
 

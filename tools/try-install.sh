@@ -2,7 +2,8 @@
 # try-install.sh PACKAGES WORK SIMPLICIAL: what a person does on a computer that has Paperboat and nothing to build with,
 # install the Toolkit for Arduino, and what must then be there. try-clean.sh runs it in clean containers; on a Mac, run
 # it by hand. PACKAGES holds Simplicial's archive (simplicial-*.tar.gz, for a Mac the one for darwin-arm64) and the
-# package file (package.sh). PACKAGES/web, when there, stands in for downloads that have no public address yet.
+# package file (package.sh). Where PACKAGES has neither, both are installed by name, as a person does: what is published.
+# PACKAGES/web, when there, stands in for downloads that have no public address yet.
 # WORK is a new folder for all this makes, Paperboat's own folders too, so the computer's own are left as they are.
 # SIMPLICIAL is a Simplicial checkout: the header of the line to the board, which Simplicial writes into every build.
 set -u
@@ -38,15 +39,20 @@ no_builder() {
 }
 check "there is nothing to build with here" no_builder
 
-if [ "$(uname -s)" = Darwin ]; then
-  archive="$(ls "$packages"/simplicial-*darwin-arm64.tar.gz)"
+if [ -f "$(echo "$packages"/toolkit-for-arduino-*.pbpkg)" ]; then
+  if [ "$(uname -s)" = Darwin ]; then
+    archive="$(ls "$packages"/simplicial-*darwin-arm64.tar.gz)"
+  else
+    archive="$(ls "$packages"/simplicial-*.tar.gz | grep -v darwin)"
+  fi
+  mkdir -p "$work/simplicial"
+  tar -xzf "$archive" -C "$work/simplicial" --strip-components=1
+  check "Simplicial installs" paperboat app install simplicial --from "$work/simplicial"
+  check "the Toolkit for Arduino installs" paperboat package install --from "$packages"/toolkit-for-arduino-*.pbpkg
 else
-  archive="$(ls "$packages"/simplicial-*.tar.gz | grep -v darwin)"
+  check "Simplicial installs" paperboat app install simplicial
+  check "the Toolkit for Arduino installs, by name" paperboat package install toolkit-for-arduino
 fi
-mkdir -p "$work/simplicial"
-tar -xzf "$archive" -C "$work/simplicial" --strip-components=1
-check "Simplicial installs" paperboat app install simplicial --from "$work/simplicial"
-check "the Toolkit for Arduino installs" paperboat package install --from "$packages"/toolkit-for-arduino-*.pbpkg
 
 toolkit="$PAPERBOAT_HOME/toolkits/toolkit-for-arduino"
 avr="$PAPERBOAT_HOME/tools/avr-gcc"
