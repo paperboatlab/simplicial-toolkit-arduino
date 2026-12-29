@@ -1,2 +1,4 @@
 build/
 engine/build/
+# built by tools/library.sh, never committed
+engine/toolkit/toolkit-for-arduino/board/libsimplicial_uno.a

@@ -1,10 +1,12 @@
 name: ci
 
-# No run on a branch without a pull request, and a newer push stops the older run. Nothing is uploaded.
+# No run on a branch without a pull request, and a newer push stops the older run. Nothing is uploaded, except that a
+# release's tag gets its files once every job has passed.
 on:
   pull_request:
   push:
     branches: [main, dev]
+    tags: ["v*"]
   # by hand, after a release: "clean" then installs what is published, by name, as a person does
   workflow_dispatch:
 
@@ -23,7 +25,16 @@ jobs:
           repository: paperboatlab/simplicial
           path: simplicial
       - name: Build tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ gcc-avr avr-libc binutils-avr libelf-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ libelf-dev
+      - name: The release's files, and the compiler they are built with
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tools/compiler.sh "$RUNNER_TEMP/avr-gcc"
+          AVR_GCC="$RUNNER_TEMP/avr-gcc" tools/package.sh "$RUNNER_TEMP/release"
+          mkdir "$RUNNER_TEMP/given"
+          tar -xzf "$RUNNER_TEMP"/release/toolkit-for-arduino-*.tar.gz -C "$RUNNER_TEMP/given" --strip-components=1
+          echo "GIVEN=$RUNNER_TEMP/given/engine/toolkit/toolkit-for-arduino" >>"$GITHUB_ENV"
       - name: simavr
         run: |
           git init -q "$RUNNER_TEMP/simavr"
@@ -32,7 +43,8 @@ jobs:
           make -C "$RUNNER_TEMP/simavr" build-simavr
       - name: Build
         run: |
-          cmake -B build -G Ninja -DAVR_GCC=/usr -DSIMAVR="$RUNNER_TEMP/simavr" -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
+          cmake -B build -G Ninja -DAVR_GCC="$RUNNER_TEMP/avr-gcc" -DLIBRARY="$GIVEN/board/libsimplicial_uno.a" \
+            -DSIMAVR="$RUNNER_TEMP/simavr" -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
           cmake --build build
       - name: Test
         run: ctest --test-dir build --output-on-failure
@@ -47,7 +59,16 @@ jobs:
           repository: paperboatlab/simplicial
           path: simplicial
       - name: Build tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ gcc-avr avr-libc binutils-avr avrdude libelf-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ avrdude libelf-dev
+      - name: The release's files, and the compiler they are built with
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tools/compiler.sh "$RUNNER_TEMP/avr-gcc"
+          AVR_GCC="$RUNNER_TEMP/avr-gcc" tools/package.sh "$RUNNER_TEMP/release"
+          mkdir "$RUNNER_TEMP/given"
+          tar -xzf "$RUNNER_TEMP"/release/toolkit-for-arduino-*.tar.gz -C "$RUNNER_TEMP/given" --strip-components=1
+          echo "GIVEN=$RUNNER_TEMP/given/engine/toolkit/toolkit-for-arduino" >>"$GITHUB_ENV"
       - name: Configure
         run: cmake -S simplicial/engine -B simplicial/engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPAPERBOAT_BUILD_TESTS=ON
       - name: Build
@@ -55,9 +76,9 @@ jobs:
       - name: The pin blocks on the Uno, and two programs for the emulator
         run: |
           mkdir -p "$RUNNER_TEMP/tools"
-          ln -s /usr "$RUNNER_TEMP/tools/avr-gcc"
+          ln -s "$RUNNER_TEMP/avr-gcc" "$RUNNER_TEMP/tools/avr-gcc"
           ln -s /usr "$RUNNER_TEMP/tools/avrdude"
-          PAPERBOAT_TEST_BOARD="$GITHUB_WORKSPACE/engine/toolkit/toolkit-for-arduino" PAPERBOAT_TEST_TOOLS="$RUNNER_TEMP/tools" \
+          PAPERBOAT_TEST_BOARD="$GIVEN" PAPERBOAT_TEST_TOOLS="$RUNNER_TEMP/tools" \
             PAPERBOAT_TEST_PROGRAMS="$RUNNER_TEMP/written" simplicial/engine/build/tests/paperboat_pins_tests
       - name: simavr
         run: |
@@ -67,8 +88,8 @@ jobs:
           make -C "$RUNNER_TEMP/simavr" build-simavr
       - name: The written programs on an emulated Uno
         run: |
-          cmake -B build -G Ninja -DAVR_GCC=/usr -DSIMAVR="$RUNNER_TEMP/simavr" -DWRITTEN="$RUNNER_TEMP/written" \
-            -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
+          cmake -B build -G Ninja -DAVR_GCC="$RUNNER_TEMP/avr-gcc" -DLIBRARY="$GIVEN/board/libsimplicial_uno.a" \
+            -DSIMAVR="$RUNNER_TEMP/simavr" -DWRITTEN="$RUNNER_TEMP/written" -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
           cmake --build build
           ctest --test-dir build --output-on-failure -R written
 
@@ -89,20 +110,46 @@ jobs:
         run: tools/fetch.sh "$RUNNER_TEMP/packages"
       - name: The package, as a release has it
         if: github.event_name != 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP"/packages/paperboat-cli_*.deb
           tools/package.sh "$RUNNER_TEMP/packages"
       - name: The emulated Uno
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ gcc-avr avr-libc binutils-avr libelf-dev
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ libelf-dev
+          tools/compiler.sh "$RUNNER_TEMP/avr-gcc"
           git init -q "$RUNNER_TEMP/simavr"
           git -C "$RUNNER_TEMP/simavr" fetch -q --depth 1 https://github.com/buserror/simavr 56ceb63de7a9529f24eddd3f5114c6a38fb3a1ae
           git -C "$RUNNER_TEMP/simavr" checkout -q FETCH_HEAD
           make -C "$RUNNER_TEMP/simavr" build-simavr
-          cmake -B build -G Ninja -DAVR_GCC=/usr -DSIMAVR="$RUNNER_TEMP/simavr" -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
+          cmake -B build -G Ninja -DAVR_GCC="$RUNNER_TEMP/avr-gcc" -DSIMAVR="$RUNNER_TEMP/simavr" \
+            -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
           cmake --build build --target test_sim
           curl -fsSL -o "$RUNNER_TEMP/optiboot.hex" \
             https://raw.githubusercontent.com/arduino/ArduinoCore-avr/1.8.6/bootloaders/optiboot/optiboot_atmega328.hex
           echo "3fe5f1e25110ba20ca8ec7b520c1146417bcf864c80ebd960edeb16efa5b9a61  $RUNNER_TEMP/optiboot.hex" | sha256sum -c
       - name: Install on Fedora, Ubuntu and Debian with nothing to build with
         run: tools/try-clean.sh "$RUNNER_TEMP/packages" build "$RUNNER_TEMP/optiboot.hex" simplicial
+
+  # A release's tag: the files the jobs above have tried, built the same way again, go to its release
+  release:
+    name: The release's files
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [board, toolkit, clean]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and attach
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R paperboatlab/paperboat -p 'paperboat-cli_*.deb' -D "$RUNNER_TEMP"
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP"/paperboat-cli_*.deb
+          tools/package.sh "$RUNNER_TEMP/release"
+          test -f "$RUNNER_TEMP/release/toolkit-for-arduino-${GITHUB_REF_NAME#v}.tar.gz"  # the tag is the package's version
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release/* --clobber

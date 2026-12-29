@@ -1,5 +1,6 @@
 # A tool that talks to the board, and the tests, which build the board's programs with avr-gcc and run them in simavr.
-# The board's library is part of the toolkit in engine/toolkit/ (see README.md).
+# The board's library is in library/, and the package in engine/toolkit/ holds it compiled (see README.md): the programs
+# are linked with that compiled file, as a person's are.
 #   cmake -B build -DAVR_GCC=<toolchain folder> -DSIMAVR=<simavr sources, built>
 #     [-DAVRDUDE=<avrdude folder> -DOPTIBOOT=<optiboot_atmega328.hex of the Arduino AVR core>]
 cmake_minimum_required(VERSION 3.20)
@@ -30,6 +31,7 @@ set(SIMAVR "" CACHE PATH "simavr's sources, after make")
 set(AVRDUDE "" CACHE PATH "avrdude's folder, with bin/ and etc/: the upload test")
 set(OPTIBOOT "" CACHE FILEPATH "the Uno's bootloader, for the upload test (GPL-2.0-or-later, not kept here)")
 set(WRITTEN "" CACHE PATH "the programs Simplicial wrote from its pin blocks (PAPERBOAT_TEST_PROGRAMS)")
+set(LIBRARY "" CACHE FILEPATH "libsimplicial_uno.a as a release gives it out; without it, built from library/")
 if(NOT AVR_GCC OR NOT SIMAVR)
   message(WARNING "without -DAVR_GCC and -DSIMAVR the board's programs are neither built nor tried")
   return()
@@ -37,6 +39,18 @@ endif()
 
 file(GLOB board_sources CONFIGURE_DEPENDS ${BOARD}/* ${CMAKE_CURRENT_SOURCE_DIR}/tests/programs/*.h
      ${CMAKE_CURRENT_SOURCE_DIR}/examples/motor-speed/*)
+set(library ${LIBRARY})
+if(NOT library)
+  set(library ${CMAKE_CURRENT_BINARY_DIR}/library/libsimplicial_uno.a)
+  file(GLOB library_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/library/*)
+  add_custom_command(
+    OUTPUT ${library}
+    COMMAND ${CMAKE_COMMAND} -E env AVR_GCC=${AVR_GCC} SIMPLICIAL=${SIMPLICIAL}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tools/library.sh ${CMAKE_CURRENT_BINARY_DIR}/library
+    DEPENDS ${library_sources} ${BOARD}/simplicial.h tools/library.sh
+            ${SIMPLICIAL}/engine/boards/include/paperboat/boards/board_protocol.h
+    VERBATIM)
+endif()
 set(programs "")
 # name, source, defines, -O level
 function(board_program name source defs opt)
@@ -44,10 +58,10 @@ function(board_program name source defs opt)
   get_filename_component(source "${source}" ABSOLUTE)
   add_custom_command(
     OUTPUT ${out}/program.elf
-    COMMAND ${CMAKE_COMMAND} -E env AVR_GCC=${AVR_GCC} SIMPLICIAL=${SIMPLICIAL} OPT=${opt} "DEFS=${defs}"
-            ${CMAKE_CURRENT_SOURCE_DIR}/tools/avr-build.sh
+    COMMAND ${CMAKE_COMMAND} -E env AVR_GCC=${AVR_GCC} SIMPLICIAL=${SIMPLICIAL} LIBRARY=${library} OPT=${opt}
+            "DEFS=${defs}" ${CMAKE_CURRENT_SOURCE_DIR}/tools/avr-build.sh
             ${out} ${source}
-    DEPENDS ${source} ${board_sources} ${SIMPLICIAL}/engine/boards/include/paperboat/boards/board_protocol.h
+    DEPENDS ${source} ${board_sources} ${library} ${SIMPLICIAL}/engine/boards/include/paperboat/boards/board_protocol.h
             tools/avr-build.sh
     VERBATIM)
   set(programs ${programs} ${out}/program.elf PARENT_SCOPE)
