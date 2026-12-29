@@ -14,7 +14,7 @@ paperboat   = ">=0.19.0"
 [[addon]]
 kind     = "toolkit"
 name     = "toolkit-for-arduino"
-host     = ">=0.17.0"
+host     = ">=0.18.0"
 description = "The Arduino Uno for Simplicial: its pins and the C++ that a written program calls."
 alias    = ["pins", "uno", "hardware", "gpio", "sensors", "motor"]
 source   = { path = "engine/toolkit/toolkit-for-arduino" }

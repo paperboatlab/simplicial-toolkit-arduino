@@ -5,7 +5,8 @@ usb = ["2341:0043", "2341:0243", "2341:006a", "2341:0001", "2a03:0043"]
 flash = 32256  # the bootloader has the rest of the 32 KB
 ram = 2048
 mhz = 16
-signals = 28  # as many as the library sends (simplicial_protocol.h, MAX_SIGNALS)
+signals = 28  # as many as the library sends: two frames of them fit its send buffer of 256 bytes
+baud = 500000  # exact with the 16 MHz clock, where 115200 is 2.1 % off
 tools = ["avr-gcc", "avrdude"]
 # the line every program written for this board begins with, as the licence has it
 notice = "Made with the Paperboat Simplicial Toolkit for Arduino. This program is generated code for noncommercial use only: neither the program nor a device that holds it may be sold. See LICENSE."
