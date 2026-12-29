@@ -33,8 +33,9 @@ struct Timer {
   // True when a step is due. Call it again and again from loop(): it also serves the line to the computer, and
   // its next call after a step marks that step's end.
   bool due();
-  float seconds() const;  // of the step that is due: its number times dt, the first at 0
-  uint16_t late() const;  // how many steps were late
+  // pure: a program that takes the time and doesn't use it, as most do, then has no call and no division for it
+  __attribute__((pure)) float seconds() const;  // of the step that is due: its number times dt, the first at 0
+  uint16_t late() const;                        // how many steps were late
 };
 extern Timer timer;
 
