@@ -6,7 +6,7 @@ version     = "0.1.0"
 label       = "Toolkit for Arduino"
 description = "Puts a Simplicial flow on an Arduino Uno. The Paperboat Simplicial Toolkit for Arduino is free for you, your school and your hobby. You may not sell a device that has a program made with it. You may not use it for work that earns money. Arduino® is a trademark of Arduino S.r.l."
 alias       = ["uno", "microcontroller", "board", "hardware"]
-license     = "LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino"
+license     = "PolyForm-Noncommercial-1.0.0 AND LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino"
 publisher   = "paperboatlab"
 repo        = "https://github.com/paperboatlab/simplicial-toolkit-for-arduino"
 paperboat   = ">=0.19.0"
