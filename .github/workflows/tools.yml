@@ -1,0 +1,106 @@
+# GPL-3.0-only (tools/toolchain/LICENSE).
+# Our own avr-gcc and avrdude for the Paperboat Simplicial Toolkit for Arduino, built from released sources. Started by hand only, so that
+# publishing the draft, which makes a tag, starts nothing. The files end on a draft release, which only people who can
+# write here see: nothing is published. They go from job to job through the cache, so that no job that compiles may
+# write.
+name: tools
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: linux-x86_64, runner: ubuntu-24.04 }
+          - { platform: linux-arm64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: paperboatlab/simplicial
+          path: simplicial
+      - name: Build on glibc 2.34
+        run: tools/toolchain/linux.sh build dist
+      - name: Test the archives alone, on glibc 2.34
+        run: SIMPLICIAL=simplicial tools/toolchain/linux.sh test dist
+      - uses: actions/cache/save@v6
+        with:
+          path: dist/*.tar.gz
+          key: tools-${{ github.run_id }}-${{ matrix.platform }}-${{ github.run_attempt }}
+
+  darwin:
+    name: darwin-arm64
+    needs: linux # a Mac's minutes count tenfold: only once Linux is green
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: paperboatlab/simplicial
+          path: simplicial
+      - name: What the emulator needs
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install libelf
+      - name: Build
+        run: tools/toolchain/build.sh dist "$RUNNER_TEMP/work"
+      - name: Test the archives alone
+        run: |
+          rm -rf "$RUNNER_TEMP/work"
+          SIMPLICIAL="$GITHUB_WORKSPACE/simplicial" tools/toolchain/test.sh dist "$RUNNER_TEMP/test"
+      - uses: actions/cache/save@v6
+        with:
+          path: dist/*.tar.gz
+          key: tools-${{ github.run_id }}-darwin-arm64-${{ github.run_attempt }}
+
+  draft:
+    name: draft release
+    needs: [linux, darwin]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency: tools-draft
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # each takes what this run saved, from an earlier try of it too when only failed jobs ran again
+      - uses: actions/cache/restore@v6
+        with:
+          path: dist/*.tar.gz
+          key: tools-${{ github.run_id }}-linux-x86_64-${{ github.run_attempt }}
+          restore-keys: tools-${{ github.run_id }}-linux-x86_64-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v6
+        with:
+          path: dist/*.tar.gz
+          key: tools-${{ github.run_id }}-linux-arm64-${{ github.run_attempt }}
+          restore-keys: tools-${{ github.run_id }}-linux-arm64-
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v6
+        with:
+          path: dist/*.tar.gz
+          key: tools-${{ github.run_id }}-darwin-arm64-${{ github.run_attempt }}
+          restore-keys: tools-${{ github.run_id }}-darwin-arm64-
+          fail-on-cache-miss: true
+      - name: Put the archives, the sources and every SHA-256 on the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tools/toolchain/draft.sh dist
+          cat dist/SHA256SUMS >>"$GITHUB_STEP_SUMMARY"

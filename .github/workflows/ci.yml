@@ -1,0 +1,104 @@
+name: ci
+
+# No run on a branch without a pull request, and a newer push stops the older run. Nothing is uploaded.
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  board:
+    name: The board's library on an emulated Uno
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: paperboatlab/simplicial
+          path: simplicial
+      - name: Build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ gcc-avr avr-libc binutils-avr libelf-dev
+      - name: simavr
+        run: |
+          git init -q "$RUNNER_TEMP/simavr"
+          git -C "$RUNNER_TEMP/simavr" fetch -q --depth 1 https://github.com/buserror/simavr 56ceb63de7a9529f24eddd3f5114c6a38fb3a1ae
+          git -C "$RUNNER_TEMP/simavr" checkout -q FETCH_HEAD
+          make -C "$RUNNER_TEMP/simavr" build-simavr
+      - name: Build
+        run: |
+          cmake -B build -G Ninja -DAVR_GCC=/usr -DSIMAVR="$RUNNER_TEMP/simavr" -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
+          cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  toolkit:
+    name: Simplicial's pin blocks on the Uno, and their written programs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: paperboatlab/simplicial
+          path: simplicial
+      - name: Build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build cmake g++ gcc-avr avr-libc binutils-avr avrdude libelf-dev
+      - name: Configure
+        run: cmake -S simplicial/engine -B simplicial/engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPAPERBOAT_BUILD_TESTS=ON
+      - name: Build
+        run: cmake --build simplicial/engine/build --target paperboat_pins_tests
+      - name: The pin blocks on the Uno, and two programs for the emulator
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools"
+          ln -s /usr "$RUNNER_TEMP/tools/avr-gcc"
+          ln -s /usr "$RUNNER_TEMP/tools/avrdude"
+          PAPERBOAT_TEST_BOARD="$GITHUB_WORKSPACE/engine/toolkit/toolkit-for-arduino" PAPERBOAT_TEST_TOOLS="$RUNNER_TEMP/tools" \
+            PAPERBOAT_TEST_PROGRAMS="$RUNNER_TEMP/written" simplicial/engine/build/tests/paperboat_pins_tests
+      - name: simavr
+        run: |
+          git init -q "$RUNNER_TEMP/simavr"
+          git -C "$RUNNER_TEMP/simavr" fetch -q --depth 1 https://github.com/buserror/simavr 56ceb63de7a9529f24eddd3f5114c6a38fb3a1ae
+          git -C "$RUNNER_TEMP/simavr" checkout -q FETCH_HEAD
+          make -C "$RUNNER_TEMP/simavr" build-simavr
+      - name: The written programs on an emulated Uno
+        run: |
+          cmake -B build -G Ninja -DAVR_GCC=/usr -DSIMAVR="$RUNNER_TEMP/simavr" -DWRITTEN="$RUNNER_TEMP/written" \
+            -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
+          cmake --build build
+          ctest --test-dir build --output-on-failure -R written
+
+  # A job of its own: what it finds missing in Simplicial or Paperboat doesn't hide what the other jobs say
+  clean:
+    name: Installing on clean computers, with the newest Paperboat and Simplicial
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: paperboatlab/simplicial
+          path: simplicial
+      - name: The newest releases of Paperboat and Simplicial, and the board's tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/fetch.sh "$RUNNER_TEMP/packages"
+      - name: The package, as a release has it
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP"/packages/paperboat-cli_*.deb
+          tools/package.sh "$RUNNER_TEMP/packages"
+      - name: The emulated Uno
+        run: |
+          sudo apt-get install -y --no-install-recommends ninja-build cmake g++ gcc-avr avr-libc binutils-avr libelf-dev
+          git init -q "$RUNNER_TEMP/simavr"
+          git -C "$RUNNER_TEMP/simavr" fetch -q --depth 1 https://github.com/buserror/simavr 56ceb63de7a9529f24eddd3f5114c6a38fb3a1ae
+          git -C "$RUNNER_TEMP/simavr" checkout -q FETCH_HEAD
+          make -C "$RUNNER_TEMP/simavr" build-simavr
+          cmake -B build -G Ninja -DAVR_GCC=/usr -DSIMAVR="$RUNNER_TEMP/simavr" -DSIMPLICIAL="$GITHUB_WORKSPACE/simplicial"
+          cmake --build build --target test_sim
+          curl -fsSL -o "$RUNNER_TEMP/optiboot.hex" \
+            https://raw.githubusercontent.com/arduino/ArduinoCore-avr/1.8.6/bootloaders/optiboot/optiboot_atmega328.hex
+          echo "3fe5f1e25110ba20ca8ec7b520c1146417bcf864c80ebd960edeb16efa5b9a61  $RUNNER_TEMP/optiboot.hex" | sha256sum -c
+      - name: Install on Fedora, Ubuntu and Debian with nothing to build with
+        run: tools/try-clean.sh "$RUNNER_TEMP/packages" build "$RUNNER_TEMP/optiboot.hex" simplicial

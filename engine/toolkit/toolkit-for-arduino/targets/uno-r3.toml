@@ -1,0 +1,125 @@
+# The Arduino Uno R3, as a flow names it: toolkit-for-arduino/uno-r3. Arduino® is a trademark of Arduino S.r.l.
+name = "Arduino Uno R3"
+short = "Uno R3"
+usb = ["2341:0043", "2341:0243", "2341:006a", "2341:0001", "2a03:0043"]
+flash = 32256  # the bootloader has the rest of the 32 KB
+ram = 2048
+mhz = 16
+signals = 28  # as many as the library sends (simplicial_protocol.h, MAX_SIGNALS)
+tools = ["avr-gcc", "avrdude"]
+# the line every program written for this board begins with, as the licence has it
+notice = "Made with the Paperboat Simplicial Toolkit for Arduino. This program is generated code for noncommercial use only: neither the program nor a device that holds it may be sold. See LICENSE."
+
+[step]  # the library counts in milliseconds
+min = 0.001
+max = 60.0
+unit = 0.001
+run_max = 0.5  # a run switches the outputs off after this long without the computer
+
+[pins]
+analog = ["A0", "A1", "A2", "A3", "A4", "A5"]
+digital = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13"]
+pwm = ["D3", "D5", "D6", "D9", "D10", "D11"]
+interrupt = ["D2", "D3"]  # where an encoder's A can be
+
+[[pins.taken]]
+pins = ["D0", "D1"]
+why = "The board talks to the computer over D0 and D1"
+
+[[pins.taken]]
+pins = ["D9", "D10"]
+of = "pwm"
+by = "servo"
+why = "A Servo takes the timer that gives D9 and D10 their PWM"
+
+[library]
+folder = "board"
+main = "simplicial_main.cpp"
+# names the board's library and Arduino's own headers define: no block of a written program is given one
+reserved = [
+  "analogIn", "digitalIn", "digitalOut", "pwmOut", "inputPin", "outputPin", "pwmPin", "Encoder", "Servo", "Distance",
+  "again", "abs", "constrain", "round", "radians", "degrees", "sq", "bit", "bitRead", "bitSet", "bitClear",
+  "bitToggle", "bitWrite", "word", "byte", "boolean", "lowByte", "highByte", "interrupts", "noInterrupts",
+  "clockCyclesPerMicrosecond", "clockCyclesToMicroseconds", "microsecondsToClockCycles", "digitalPinToPort",
+  "digitalPinToBitMask", "digitalPinToTimer", "digitalPinToInterrupt", "analogPinToChannel", "portOutputRegister",
+  "portInputRegister", "portModeRegister", "cli", "sei", "pinMode", "digitalWrite", "digitalRead", "analogRead",
+  "analogWrite", "analogReference", "millis", "micros", "delay", "delayMicroseconds", "pulseIn", "pulseInLong",
+  "shiftOut", "shiftIn", "attachInterrupt", "detachInterrupt", "tone", "noTone", "random", "randomSeed", "map",
+  "makeWord", "init", "initVariant", "yield", "Serial", "String",
+]
+
+# The two ways to build a program. Simplicial puts one of them where a command says {optimize}: small for now.
+[optimize]
+small = "-Os"
+fast = "-O3"
+
+# How far a send is, for the page's bar: avrdude draws one bar as it writes and one as it verifies, 50 marks each.
+[send_progress]
+bars = ["Writing |", "Reading |"]
+mark = "#"
+full = 50
+
+[commands]
+compile = [
+  "{avr-gcc}/bin/avr-g++", "-mmcu=atmega328p", "-DF_CPU=16000000UL", "-std=gnu++17", "{optimize}", "-flto",
+  "-ffunction-sections", "-fdata-sections", "-fno-exceptions", "-fno-threadsafe-statics", "-I{library}",
+  "-c", "{source}", "-o", "{object}",
+]
+archive = ["{avr-gcc}/bin/avr-gcc-ar", "rcs", "{archive}", "{objects}"]
+link = [
+  "{avr-gcc}/bin/avr-g++", "-mmcu=atmega328p", "{optimize}", "-flto", "-fno-exceptions", "-Wl,--gc-sections",
+  "{objects}", "{archive}", "-lm", "-o", "{elf}",
+]
+image = ["{avr-gcc}/bin/avr-objcopy", "-O", "ihex", "-R", ".eeprom", "{elf}", "{image}"]
+size = ["{avr-gcc}/bin/avr-size", "{elf}"]
+# flash only: the bootloader of an Uno would write an EEPROM file into flash
+send = [
+  "{avrdude}/bin/avrdude", "-C", "{avrdude}/etc/avrdude.conf", "-c", "arduino", "-p", "atmega328p",
+  "-P", "{port}", "-b", "115200", "-D", "-U", "flash:w:{image}:i",
+]
+
+# The board as it lies on the desk, seen from above: our own drawing. Five units to a millimetre.
+[picture]
+size = [343, 266.5]
+light = [305, 87.5]
+shapes = [
+  { path = "M6 0H329L337 8V63.96L343 77.285V229.19L337 242.515V266.5H6A6 6 0 0 1 0 260.5V6A6 6 0 0 1 6 0Z", look = "board" },
+  { rect = [-30, 47.5, 74, 60], round = 3, look = "metal" },
+  { rect = [-9, 205, 66, 45], round = 3, look = "dark" },
+  { rect = [150, 172.5, 180, 38], round = 3, look = "chip" },
+  { text = "ATmega328P", at = [240, 197], look = "part", align = "middle" },
+  { text = "Arduino Uno R3", at = [170, 122.5], look = "name" },
+  { text = "ON", at = [297, 91.5], look = "small", align = "end" },
+  { rect = [110.25, 1, 211.1, 13], round = 2, look = "header" },
+  { rect = [158.65, 252.5, 165.2, 13], round = 2, look = "header" },
+]
+pins = [  # the middle of each pin's pad
+  { pin = "D0", text = "0", at = [315, 7.5] },
+  { pin = "D1", text = "1", at = [302.3, 7.5] },
+  { pin = "D2", text = "2", at = [289.6, 7.5] },
+  { pin = "D3", text = "3", at = [276.9, 7.5] },
+  { pin = "D4", text = "4", at = [264.2, 7.5] },
+  { pin = "D5", text = "5", at = [251.5, 7.5] },
+  { pin = "D6", text = "6", at = [238.8, 7.5] },
+  { pin = "D7", text = "7", at = [226.1, 7.5] },
+  { pin = "D8", text = "8", at = [205.5, 7.5] },
+  { pin = "D9", text = "9", at = [192.8, 7.5] },
+  { pin = "D10", text = "10", at = [180.1, 7.5] },
+  { pin = "D11", text = "11", at = [167.4, 7.5] },
+  { pin = "D12", text = "12", at = [154.7, 7.5] },
+  { pin = "D13", text = "13", at = [142, 7.5] },
+  { pin = "GND", at = [129.3, 7.5] },
+  { pin = "AREF", at = [116.6, 7.5] },
+  { pin = "RST", text = "RESET", at = [165, 259] },
+  { pin = "3V", text = "3.3V", at = [177.7, 259] },
+  { pin = "5V", at = [190.4, 259] },
+  { pin = "GND", at = [203.1, 259] },
+  { pin = "GND", at = [215.8, 259] },
+  { pin = "VIN", at = [228.5, 259] },
+  { pin = "A0", at = [254, 259] },
+  { pin = "A1", at = [266.7, 259] },
+  { pin = "A2", at = [279.4, 259] },
+  { pin = "A3", at = [292.1, 259] },
+  { pin = "A4", at = [304.8, 259] },
+  { pin = "A5", at = [317.5, 259] },
+]

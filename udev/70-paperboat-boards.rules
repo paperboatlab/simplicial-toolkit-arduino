@@ -1,0 +1,17 @@
+# Arduino Uno and Mega boards, and the USB serial chips of the Nano and of copies: the person at the computer may
+# use them (uaccess), and ModemManager leaves them alone. The name must sort before 73-seat-late.rules, which
+# hands out the access. Paperboat's rpm and deb bring a rule for Arduino's own numbers only.
+ACTION=="remove", GOTO="paperboat_boards_end"
+SUBSYSTEM!="tty", GOTO="paperboat_boards_end"
+
+# Arduino
+ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0001|0010|0042|0043|0062|006a|0210|0242|0243", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+ATTRS{idVendor}=="2a03", ATTRS{idProduct}=="0010|0042|0043", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+# CH340, CH341, CH9102
+ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="5523|55d4|7523", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+# FT232R, CP210x, PL2303
+ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+ATTRS{idVendor}=="067b", ATTRS{idProduct}=="2303", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+LABEL="paperboat_boards_end"

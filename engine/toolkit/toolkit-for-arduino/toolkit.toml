@@ -1,0 +1,6 @@
+# Paperboat Simplicial Toolkit for Arduino: the Arduino Uno for Simplicial. targets/ describes the board and board/ is
+# the C++ that a written program calls. Simplicial's pin blocks take their pins from here, so the toolkit has no blocks.
+# Arduino® is a trademark of Arduino S.r.l.
+# Licence: the Paperboat Simplicial Toolkit for Arduino License, in the package's LICENSE.
+name = "toolkit-for-arduino"
+version = "0.1.0"
