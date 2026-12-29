@@ -78,6 +78,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tools"
           ln -s "$RUNNER_TEMP/avr-gcc" "$RUNNER_TEMP/tools/avr-gcc"
           ln -s /usr "$RUNNER_TEMP/tools/avrdude"
+          # where tests/test_sim.cpp has each part wired: the written programs have to use those pins
+          PAPERBOAT_TEST_PINS="knob=A0 turn=A5 dim=D6 a=D2 b=D3 button=D7 lamp=D8 trigger=D12 echo=D4 arm=D10 drive=D9" \
           PAPERBOAT_TEST_BOARD="$GIVEN" PAPERBOAT_TEST_TOOLS="$RUNNER_TEMP/tools" \
             PAPERBOAT_TEST_PROGRAMS="$RUNNER_TEMP/written" simplicial/engine/build/tests/paperboat_pins_tests
       - name: simavr
