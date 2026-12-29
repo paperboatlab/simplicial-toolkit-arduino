@@ -23,7 +23,9 @@ paperboat package install toolkit-for-arduino
 
 Start with the example **Blink**, which needs the Uno alone: in Simplicial press Ctrl K (⌘ K on a Mac), type its name
 and press Enter, then plug in the Uno and press **Run**. Its light blinks as fast as the slider on the Board says. A
-second example, **Motor speed**, is for a motor with an encoder.
+second example, **Motor speed**, is for a motor with an encoder. A third, **Motor rig**, is a model for
+[Articula](https://github.com/paperboatlab/articula): a geared motor with an encoder on the Uno's pins, to try a
+controller on before the real motor.
 
 For a flow of your own, choose **Arduino Uno R3** at **Run settings › Target › Runs on**, and press **Run** or
 **Upload**. Run keeps the computer following the board; Upload leaves the program on it.

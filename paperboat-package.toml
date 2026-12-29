@@ -33,6 +33,13 @@ description = "A knob sets the speed of a motor: a PID drives it and an encoder 
 app         = "simplicial"
 source      = { path = "examples/motor-speed" }
 
+[[addon]]
+kind        = "example"
+name        = "motor-rig"
+description = "A geared motor with an encoder on the Uno's pins, as a model in Articula"
+app         = "articula"
+source      = { path = "examples/motor-rig" }
+
 # The compiler and the program that sends to a board, built by .github/workflows/tools.yml with their sources beside them.
 # Paperboat puts each in <Paperboat's folder>/tools/<name>/, where a target's commands find it.
 [[addon]]

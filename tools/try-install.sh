@@ -66,6 +66,8 @@ for name in blink motor-speed; do
   check "the example $name is there, and listed" sh -c \
     'test -f "$1/$2/$2.psf" && paperboat example list --package toolkit-for-arduino | grep -q "^toolkit-for-arduino/$2 "' sh "$examples" "$name"
 done
+check "the example motor-rig is there, and listed" sh -c \
+  'test -f "$1/motor-rig/MotorRig.mo" && paperboat example list --package toolkit-for-arduino | grep -q "^toolkit-for-arduino/motor-rig "' sh "$examples"
 check "the installed compiler runs" "$avr/bin/avr-g++" --version
 check "the installed avrdude runs" "$avrdude/bin/avrdude" "-?"
 check "the installed compiler builds a program with the installed board library" \
