@@ -21,9 +21,10 @@ paperboat app install simplicial
 paperboat package install toolkit-for-arduino
 ```
 
-Open a flow in Simplicial (`examples/motor-speed/motor-speed.psf` is one), choose **Arduino Uno R3** at **Run settings ›
-Target › Runs on**, and press **Run** or **Upload**. Run keeps the computer following the board; Upload leaves the
-program on it.
+Open a flow in Simplicial, choose **Arduino Uno R3** at **Run settings › Target › Runs on**, and press **Run** or
+**Upload**. Run keeps the computer following the board; Upload leaves the program on it. One flow to start from comes
+with the package, the example **Motor speed**, with the Uno chosen already: press Ctrl K (⌘ K on a Mac) in Simplicial
+and type its name.
 
 ## Check
 
@@ -60,3 +61,6 @@ has a program made with it. You may not use it for work that earns money.
 | --- | --- |
 | the package, `board/` and `examples/` too, and a program made with it | [Paperboat Simplicial Toolkit for Arduino License](LICENSE): the PolyForm Noncommercial License 1.0.0 with additions |
 | `tools/toolchain/`, which builds the compiler and the program that sends | [GPL-3.0-only](tools/toolchain/LICENSE); avr-gcc and avrdude keep their own licences |
+
+A built program holds parts of avr-libc, whose notice (a BSD licence) goes with it when you pass the program on; after
+the install it is in `~/.local/share/paperboat/tools/avr-gcc/licenses/avr-libc/LICENSE`.

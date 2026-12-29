@@ -57,7 +57,10 @@ fi
 toolkit="$PAPERBOAT_HOME/toolkits/toolkit-for-arduino"
 avr="$PAPERBOAT_HOME/tools/avr-gcc"
 avrdude="$PAPERBOAT_HOME/tools/avrdude"
+example="$PAPERBOAT_HOME/examples/toolkit-for-arduino/motor-speed"
 check "the board's file and library are there" test -f "$toolkit/targets/uno-r3.toml" -a -f "$toolkit/board/simplicial.h"
+check "the example motor-speed is there, and listed" sh -c \
+  'test -f "$1/motor-speed.psf" && paperboat example list --package toolkit-for-arduino | grep -q "^toolkit-for-arduino/motor-speed "' sh "$example"
 check "the installed compiler runs" "$avr/bin/avr-g++" --version
 check "the installed avrdude runs" "$avrdude/bin/avrdude" "-?"
 check "the installed compiler builds a program with the installed board library" \
@@ -65,5 +68,5 @@ check "the installed compiler builds a program with the installed board library"
   "$work/programs/blink_alone" "$root/tests/programs/blink_alone.cpp"
 check "there is still nothing to build with here" no_builder
 
-echo "not tried: a flow of Simplicial's, written and sent. Do that by hand: examples/motor-speed/motor-speed.psf."
+echo "not tried: a flow of Simplicial's, written and sent. Do that by hand: paperboat example open toolkit-for-arduino/motor-speed."
 exit $failed

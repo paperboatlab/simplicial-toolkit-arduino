@@ -1,0 +1,9 @@
+# LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino
+# What `paperboat example` lists, and what opens: the flow motor-speed.psf beside this file.
+kind        = "simplicial"
+app         = "simplicial"
+name        = "Motor speed"
+description = "A knob sets the speed of a motor: a PID drives it and an encoder measures it"
+
+[[check]]
+pending = "the flow runs until it is stopped, so a run without a window never ends"
