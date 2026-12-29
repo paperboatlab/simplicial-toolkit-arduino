@@ -1,0 +1,59 @@
+# The motor rig as a built station (tools/rig-station.sh), made for each release from the model in examples/motor-rig
+# and attached to it. The job says what the index's entry of the release then lists, with the file's SHA-256.
+name: station
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch: # a release it failed on, once the reason is gone
+    inputs:
+      tag:
+        description: The release's tag, such as v0.2.0
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  station:
+    name: The motor rig as a station
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # to attach the file to the release
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: Paperboat, Articula, Simplicial and what Articula makes a station with
+        run: |
+          gh release download -R paperboatlab/paperboat -p 'paperboat-cli_*.deb' -D "$RUNNER_TEMP"
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends podman "$RUNNER_TEMP"/paperboat-cli_*.deb
+          paperboat app install articula
+          paperboat app install simplicial
+          paperboat runtime pull omc
+          paperboat package install modelica-standard-library
+      - name: This release's toolkit, whose board file Articula reads
+        run: paperboat toolkit install toolkit-for-arduino --path engine/toolkit/toolkit-for-arduino
+      - name: The station, made from the model
+        run: tools/rig-station.sh "$RUNNER_TEMP/station"
+      - name: On the release
+        run: |
+          file="$RUNNER_TEMP/station/motor-rig-station.tar.gz"
+          gh release upload "$TAG" "$file" # never over one that is there: the index names it by its SHA-256
+          cat >>"$GITHUB_STEP_SUMMARY" <<EOF
+          The index's entry of this release lists:
+
+          \`\`\`toml
+          [[addon]]
+          kind        = "example"
+          name        = "motor-rig-station"
+          description = "The motor rig, ready to try a flow on. It needs no OpenModelica"
+          app         = "simplicial"
+          source      = { url = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/motor-rig-station.tar.gz", sha256 = "$(sha256sum "$file" | cut -d' ' -f1)" }
+          \`\`\`
+          EOF
