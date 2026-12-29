@@ -31,7 +31,8 @@ For a flow of your own, choose **Arduino Uno R3** at **Run settings â€º Target â
 ## What a release gives out
 
 The package holds the board's library compiled, `board/libsimplicial_uno.a`, and none of its sources, which are in
-`library/`. `tools/package.sh <folder>` makes a release's files from the commit: the archive the index entry names and,
+`library/`. It holds the same library once more as the ZIP that the Arduino app installs, for a sketch that Simplicial
+keeps. `tools/package.sh <folder>` makes a release's files from the commit: the archive the index entry names and,
 where Paperboat is, the package's file. CI attaches them to the release of a tag `v<version>`.
 
 ## Check

@@ -2,8 +2,8 @@
 # package.sh OUT: what a release gives out, from a clean copy of this commit's files (`package pack` takes everything in a
 # folder, ignored build folders too). OUT gets toolkit-for-arduino-<version>.tar.gz, the archive the index entry names,
 # and, where Paperboat is, the package's file toolkit-for-arduino-<version>.pbpkg. Both hold the board's file, the
-# headers a written program includes, main(), the library compiled, the examples and the licence: no source of the
-# library. The same commit makes the same archive.
+# headers a written program includes, main(), the library compiled (also as the ZIP the Arduino app installs), the
+# examples and the licence: no source of the library. The same commit makes the same archive.
 #   PAPERBOAT=<the paperboat to pack with, `paperboat` without it>  AVR_GCC=<the compiler, compiler.sh's without it>
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,7 +21,7 @@ git -C "$root" archive HEAD paperboat-package.toml LICENSE README.md engine exam
 
 # the library, compiled from this commit's sources with the line to the board as the oldest Simplicial the package takes
 # has it
-git -C "$root" archive HEAD library tools/library.sh engine | tar -x -C "$tree/build"
+git -C "$root" archive HEAD paperboat-package.toml library tools/library.sh engine | tar -x -C "$tree/build"
 header=engine/boards/include/paperboat/boards/board_protocol.h
 mkdir -p "$tree/simplicial/$(dirname "$header")"
 curl -fsSL -o "$tree/simplicial/$header" "https://raw.githubusercontent.com/paperboatlab/simplicial/v$host/$header"

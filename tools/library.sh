@@ -1,6 +1,8 @@
 #!/bin/sh
-# library.sh [OUT]: builds libsimplicial_uno.a, the board's library as the package holds it, from library/.
-# OUT is the folder it goes to, the package's board/ without it.
+# library.sh [OUT]: builds libsimplicial_uno.a, the board's library as the package holds it, from library/, and with it
+# the same library as the Arduino app installs it, for a sketch that Simplicial keeps: a ZIP, and the header by which
+# such a sketch asks for it. Keep the sketch takes every file of board/, so both go with it.
+# OUT is the folder they go to, the package's board/ without it.
 #   AVR_GCC=<the toolchain's folder> SIMPLICIAL=<a Simplicial checkout, which has the line to the board>
 # Plain machine code: LTO code would hold the source's paths and names, and only the compiler that made it reads it.
 # No debug information, and of the names only those a program links to: a local one becomes s1, s2 and so on, as the
@@ -45,3 +47,45 @@ done
 rm -f "$out/libsimplicial_uno.a"
 # shellcheck disable=SC2086
 "$AVR_GCC/bin/avr-gcc-ar" rcsD "$out/libsimplicial_uno.a" $objects
+
+# The Arduino app links a compiled library only when it is installed, not from beside a sketch. Its name there, which
+# stands here and nowhere else:
+arduino=SimplicialUno
+# another archive, another number: a sketch says so when the installed library is not the one it was kept with
+number="$(cksum <"$out/libsimplicial_uno.a" | cut -d' ' -f1)"
+version="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$root/paperboat-package.toml")"
+zipped="$work/zip/$arduino"
+mkdir -p "$zipped/src/atmega328p"
+cp "$out/libsimplicial_uno.a" "$zipped/src/atmega328p/lib$arduino.a"
+cp "$board/LICENSE" "$zipped/LICENSE"
+printf '// LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino\n#pragma once\n#define SIMPLICIAL_LIBRARY %s\n' "$number" \
+  >"$zipped/src/$arduino.h"
+cat >"$zipped/library.properties" <<END
+name=$arduino
+version=$version
+author=paperboatlab
+maintainer=paperboatlab
+sentence=The board's library for a sketch that Simplicial keeps, on an Arduino Uno R3.
+paragraph=See LICENSE.
+category=Other
+url=https://github.com/paperboatlab/simplicial-toolkit-for-arduino
+architectures=avr
+precompiled=true
+END
+# the same bytes from the same files: no dates, owners or umask of this computer, and one order
+(
+  cd "$work/zip"
+  find "$arduino" -type d -exec chmod 755 {} +
+  find "$arduino" -type f -exec chmod 644 {} +
+  find "$arduino" -exec env TZ=UTC touch -t 198001010000 {} +
+  rm -f "$out/$arduino.zip"
+  find "$arduino" | LC_ALL=C sort | TZ=UTC zip -X -q "$out/$arduino.zip" -@
+)
+cat >"$out/simplicial_arduino.h" <<END
+// LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino
+// Written by the package's build: what a sketch that Simplicial keeps needs to build in the Arduino app.
+#include <$arduino.h>  // To fix this, choose Sketch > Include Library > Add .ZIP Library in the Arduino app and pick $arduino.zip from this sketch's folder.
+#if SIMPLICIAL_LIBRARY != $number
+#error "The installed $arduino library is not the one of this sketch: choose Sketch > Include Library > Add .ZIP Library and pick $arduino.zip from this sketch's folder."
+#endif
+END

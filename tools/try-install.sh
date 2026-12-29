@@ -60,6 +60,8 @@ avrdude="$PAPERBOAT_HOME/tools/avrdude"
 examples="$PAPERBOAT_HOME/examples/toolkit-for-arduino"
 check "the board's file and compiled library are there" \
   test -f "$toolkit/targets/uno-r3.toml" -a -f "$toolkit/board/simplicial.h" -a -f "$toolkit/board/libsimplicial_uno.a"
+check "the library for the Arduino app is there" \
+  test -f "$toolkit/board/simplicial_arduino.h" -a -f "$(echo "$toolkit"/board/*.zip)"
 for name in blink motor-speed; do
   check "the example $name is there, and listed" sh -c \
     'test -f "$1/$2/$2.psf" && paperboat example list --package toolkit-for-arduino | grep -q "^toolkit-for-arduino/$2 "' sh "$examples" "$name"
