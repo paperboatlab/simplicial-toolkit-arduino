@@ -7,6 +7,9 @@ ram = 2048
 mhz = 16
 signals = 28  # as many as the library sends: two frames of them fit its send buffer of 256 bytes
 baud = 500000  # exact with the 16 MHz clock, where 115200 is 2.1 % off
+volts = 5      # of a pin that is on; with bits and amps, for the board's model in Articula
+bits = 10      # of an analog reading
+amps = 0.02    # that a pin can give
 tools = ["avr-gcc", "avrdude"]
 # the line every program written for this board begins with, as the licence has it
 notice = "Made with the Paperboat Simplicial Toolkit for Arduino. This program is generated code for noncommercial use only: neither the program nor a device that holds it may be sold. See LICENSE."
