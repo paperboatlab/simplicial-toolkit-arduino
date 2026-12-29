@@ -6,7 +6,7 @@
 #include <util/delay.h>
 
 #include "simplicial.h"
-#include "simplicial_board.h"
+#include "../../library/simplicial_board.h"  // the library's own, for what the tests time
 
 namespace probe {
 

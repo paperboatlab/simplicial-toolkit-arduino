@@ -33,6 +33,8 @@ of = "pwm"
 by = "servo"
 why = "A Servo takes the timer that gives D9 and D10 their PWM"
 
+# board/ holds the headers, main() and the library compiled, libsimplicial_uno.a. A build copies all of it into its
+# folder and runs there, so the link command names the archive with no path
 [library]
 folder = "board"
 main = "simplicial_main.cpp"
@@ -61,15 +63,16 @@ mark = "#"
 full = 50
 
 [commands]
+# -mrelax: the linker writes a short call or jump where one reaches, in the library's code too
 compile = [
   "{avr-gcc}/bin/avr-g++", "-mmcu=atmega328p", "-DF_CPU=16000000UL", "-std=gnu++17", "{optimize}", "-flto",
-  "-ffunction-sections", "-fdata-sections", "-fno-exceptions", "-fno-threadsafe-statics", "-I{library}",
+  "-ffunction-sections", "-fdata-sections", "-fno-exceptions", "-fno-threadsafe-statics", "-mrelax", "-I{library}",
   "-c", "{source}", "-o", "{object}",
 ]
 archive = ["{avr-gcc}/bin/avr-gcc-ar", "rcs", "{archive}", "{objects}"]
 link = [
-  "{avr-gcc}/bin/avr-g++", "-mmcu=atmega328p", "{optimize}", "-flto", "-fno-exceptions", "-Wl,--gc-sections",
-  "{objects}", "{archive}", "-lm", "-o", "{elf}",
+  "{avr-gcc}/bin/avr-g++", "-mmcu=atmega328p", "{optimize}", "-flto", "-fno-exceptions", "-mrelax", "-Wl,--gc-sections",
+  "{objects}", "{archive}", "libsimplicial_uno.a", "-lm", "-o", "{elf}",
 ]
 image = ["{avr-gcc}/bin/avr-objcopy", "-O", "ihex", "-R", ".eeprom", "{elf}", "{image}"]
 size = ["{avr-gcc}/bin/avr-size", "{elf}"]

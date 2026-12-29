@@ -28,14 +28,23 @@ second example, **Motor speed**, is for a motor with an encoder.
 For a flow of your own, choose **Arduino Uno R3** at **Run settings › Target › Runs on**, and press **Run** or
 **Upload**. Run keeps the computer following the board; Upload leaves the program on it.
 
+## What a release gives out
+
+The package holds the board's library compiled, `board/libsimplicial_uno.a`, and none of its sources, which are in
+`library/`. It holds the same library once more as the ZIP that the Arduino app installs, for a sketch that Simplicial
+keeps. `tools/package.sh <folder>` makes a release's files from the commit: the archive the index entry names and,
+where Paperboat is, the package's file. CI attaches them to the release of a tag `v<version>`.
+
 ## Check
 
 Simplicial's tests build every pin block for this board (`SIMPLICIAL` below is a Simplicial checkout). `<tools>` holds
 `avr-gcc/` and `avrdude/`, as Paperboat installs them:
 
 ```sh
+AVR_GCC=<tools>/avr-gcc SIMPLICIAL="$SIMPLICIAL" tools/library.sh   # the library into board/, built again after a change
 cmake -S "$SIMPLICIAL/engine" -B build/engine -G Ninja -DCMAKE_BUILD_TYPE=Release -DPAPERBOAT_BUILD_TESTS=ON
 cmake --build build/engine -j4 --target paperboat_pins_tests
+export PAPERBOAT_TEST_PINS="knob=A0 turn=A5 dim=D6 a=D2 b=D3 button=D7 lamp=D8 trigger=D12 echo=D4 arm=D10 drive=D9"  # as the emulator has them
 PAPERBOAT_TEST_BOARD=$PWD/engine/toolkit/toolkit-for-arduino PAPERBOAT_TEST_TOOLS=<tools> \
   PAPERBOAT_TEST_PROGRAMS=$PWD/build/written build/engine/tests/paperboat_pins_tests
 ```

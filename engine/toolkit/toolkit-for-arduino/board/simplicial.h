@@ -11,6 +11,11 @@
 #include <math.h>
 #include <stdint.h>
 
+// In the Arduino app the board's library is installed from the ZIP beside a kept sketch (tools/library.sh writes both).
+#ifdef ARDUINO
+#include "simplicial_arduino.h"
+#endif
+
 #ifndef ARDUINO
 const uint8_t A0 = 14, A1 = 15, A2 = 16, A3 = 17, A4 = 18, A5 = 19;
 #endif
