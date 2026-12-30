@@ -1,4 +1,5 @@
-# The released sources the tools are built from, each by address and SHA-256. Sourced by build.sh and sources.sh.
+# The released sources the tools are built from, each by address and SHA-256, and simavr's by its commit. Sourced by
+# build.sh, sources.sh, draft.sh and test.sh.
 # The GNU archives and avr-libc's and avrdude's were checked against their signatures when pinned.
 binutils=2.45
 gcc=15.3.0
@@ -7,6 +8,9 @@ mpfr=4.2.2
 mpc=1.3.1
 avr_libc=2.2.1
 avrdude=8.3
+# the emulator of the chip: simavr, 42 commits after its 1.8
+simavr=1.8
+simavr_commit=56ceb63de7a9529f24eddd3f5114c6a38fb3a1ae
 
 # name | file | SHA-256 | address
 sources="
@@ -38,6 +42,14 @@ download() {
     sleep 5
   done
   return 1
+}
+
+# simavr_into <folder>: simavr's sources at the pinned commit, which git checks by its name
+simavr_into() {
+  [ -d "$1/.git" ] || git init -q "$1"
+  git -C "$1" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch -q --depth 1 \
+    https://github.com/buserror/simavr "$simavr_commit"
+  git -C "$1" checkout -q "$simavr_commit"
 }
 
 # fetch <folder>: every source into it, checked. One that is there already with the right sum is not fetched again.

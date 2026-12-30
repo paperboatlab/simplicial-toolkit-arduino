@@ -21,7 +21,7 @@ if [ "$step" = test ]; then
 fi
 
 case $step in
-  build) packages="gcc gcc-c++ make cmake bison flex patch xz bzip2 diffutils file findutils m4 python3 libstdc++-static" ;;
+  build) packages="gcc gcc-c++ make cmake git bison flex patch xz bzip2 diffutils file findutils m4 python3 which libstdc++-static" ;;
   test) packages="gcc-c++ make cmake git findutils diffutils which python3 elfutils-libelf-devel pkgconf-pkg-config binutils" ;;
   *)
     echo "usage: linux.sh build|test <folder>" >&2
