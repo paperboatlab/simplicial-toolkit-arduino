@@ -70,6 +70,7 @@ check "the example motor-rig is there, and listed" sh -c \
   'test -f "$1/motor-rig/MotorRig.mo" && paperboat example list --package arduino | grep -q "^arduino/motor-rig "' sh "$examples"
 check "the installed compiler runs" "$avr/bin/avr-g++" --version
 check "the installed avrdude runs" "$avrdude/bin/avrdude" "-?"
+check "the installed emulator runs" sh -c '"$1" 2>&1 | grep -q "^usage"' sh "$PAPERBOAT_HOME/tools/avr-emulator/bin/avr-emulator"
 check "the installed compiler builds a program with the installed board library" \
   env AVR_GCC="$avr" BOARD="$toolkit/board" SIMPLICIAL="$simplicial_source" "$root/tools/avr-build.sh" \
   "$work/programs/blink_alone" "$root/tests/programs/blink_alone.cpp"

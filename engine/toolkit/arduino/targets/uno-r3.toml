@@ -10,7 +10,7 @@ baud = 500000  # exact with the 16 MHz clock, where 115200 is 2.1 % off
 volts = 5      # of a pin that is on; with bits and amps, for the board's model in Articula
 bits = 10      # of an analog reading
 amps = 0.02    # that a pin can give
-tools = ["avr-gcc", "avrdude"]
+tools = ["avr-gcc", "avrdude", "avr-emulator"]
 # the line every program written for this board begins with, as the licence has it
 notice = "Made with the Paperboat Simplicial Toolkit for Arduino. This program is generated code for noncommercial use only: neither the program nor a device that holds it may be sold. See LICENSE."
 
@@ -86,6 +86,8 @@ send = [
   "{avrdude}/bin/avrdude", "-C", "{avrdude}/etc/avrdude.conf", "-c", "arduino", "-p", "atmega328p",
   "-P", "{port}", "-b", "115200", "-D", "-U", "flash:w:{image}:i",
 ]
+# the chip on this computer, for a run with no board: {line} is a terminal that stands for the board's serial port
+emulate = ["{avr-emulator}/bin/avr-emulator", "{image}", "{line}"]
 
 # The board as it lies on the desk, seen from above: our own drawing. Five units to a millimetre.
 [picture]

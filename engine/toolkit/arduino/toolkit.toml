@@ -3,4 +3,4 @@
 # Arduino® is a trademark of Arduino S.r.l.
 # Licence: the Paperboat Simplicial Toolkit for Arduino License, in the package's LICENSE.
 name = "arduino"
-version = "0.2.0"
+version = "0.3.0"

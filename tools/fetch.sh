@@ -17,3 +17,5 @@ fi
 gh release download -R paperboatlab/simplicial -p 'simplicial-*.tar.gz' -D "$packages" --clobber
 gh release download tools-15.3.0 -R "$repo" -p "*-$platform.tar.gz" --clobber \
   -D "$packages/web/github.com/$repo/releases/download/tools-15.3.0"
+gh release download tools-15.3.0-2 -R "$repo" -p "avr-emulator-*-$platform.tar.gz" --clobber \
+  -D "$packages/web/github.com/$repo/releases/download/tools-15.3.0-2"
