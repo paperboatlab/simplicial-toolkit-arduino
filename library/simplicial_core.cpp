@@ -45,6 +45,12 @@ uint32_t step_from;                        // µs, when it was given out
 uint16_t longest_us;                       // the longest step since the last signals were sent
 volatile uint16_t late_count;
 
+// A model behind the pins (sbp::pinsByte is there): a step takes the values that came over the line.
+volatile bool clockless;  // a step as its values come, not at a tick
+volatile bool waiting;    // the due step's values aren't here: its number holds
+bool fresh;               // values came that no step has taken
+uint16_t waited;          // steps that waited for theirs
+
 // ---- the computer ------------------------------------------------------------------------------------------------
 
 // The version of the line this file speaks, which HELLO says. The header's VERSION is not it: Simplicial writes the
@@ -111,15 +117,17 @@ inline void tick() {
   now_ms = now;
   record.ms = now;
   record.inverted = ~now;
-  if (stepping && ++in_period >= period_ms) {
+  if (stepping && !clockless && ++in_period >= period_ms) {
     in_period = 0;
-    ++number;
-    if (running || pending) {
-      if (late_count != 0xFFFF) ++late_count;
-      if (stop_late) stopNow(sbp::LATE);
+    if (!waiting) {
+      ++number;
+      if (running || pending) {
+        if (late_count != 0xFFFF) ++late_count;
+        if (stop_late) stopNow(sbp::LATE);
+      }
+      due_number = number;
+      pending = true;
     }
-    due_number = number;
-    pending = true;
   }
   if (watching && now - heard_ms > sbp::LOST_MS) stopNow(sbp::LOST);
 }
@@ -151,13 +159,22 @@ void sendHello() {
   out.put32(program_id);
   out.put32(now);
   out.put32(ran_before);
-  out.put(static_cast<uint8_t>((alone ? sbp::FLAG_ALONE : 0) | (stepping ? sbp::FLAG_STEPPING : 0)));
+  out.put(static_cast<uint8_t>((alone ? sbp::FLAG_ALONE : 0) | (stepping ? sbp::FLAG_STEPPING : 0) |
+                               (sbp::pinsByte ? sbp::FLAG_PINS : 0)));
   out.put(stopped);
   out.put(value_count);
   out.put(signal_count);
   out.send();
   hello_wanted = false;
   hello_ms = now;
+}
+
+void putFloats(Out& out, const float* from, uint8_t count) {
+  for (uint8_t i = 0; i < count; ++i) {
+    uint32_t bits;
+    memcpy(&bits, &from[i], 4);
+    out.put32(bits);
+  }
 }
 
 void sendSignals() {
@@ -167,12 +184,32 @@ void sendSignals() {
   out.put16(lateSteps());
   out.put16(longest_us);
   longest_us = 0;
-  for (uint8_t i = 0; i < signal_count; ++i) {
-    uint32_t bits;
-    memcpy(&bits, &signals[i], 4);
-    out.put32(bits);
-  }
+  putFloats(out, signals, signal_count);
   out.send();
+}
+
+// After a step of a model's program, in place of its signals: what it wrote on the pins, and the signals.
+void sendOuts() {
+  uint8_t count;
+  const float* const written = sbp::pinsWritten(&count);
+  if (!room(static_cast<uint8_t>(11 + 4 * (count + signal_count)))) return;  // the computer asks again
+  Out out(sbp::OUTS);
+  out.put32(current);
+  out.put16(lateSteps());
+  out.put16(longest_us);
+  longest_us = 0;
+  out.put16(waited);
+  putFloats(out, written, count);
+  putFloats(out, signals, signal_count);
+  out.send();
+}
+
+// Values of the pins came: a new step's, or again those of the step that ran last, whose answer was lost.
+void pinsCame(uint8_t got) {
+  ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { heard_ms = now_ms; }
+  if (got == sbp::PINS_NEW) fresh = true;
+  // before GO each is answered at once, by which the computer times the line
+  if (got == sbp::PINS_AGAIN || (!stepping && !stopped)) sendOuts();
 }
 
 void sendStopped() {
@@ -196,8 +233,10 @@ void hear(const uint8_t* body, uint16_t n) {
       countdown = 1;
       go_heard = true;
       if (!alone && !stepping && !stopped) {
+        clockless = sbp::pinsByte && sbp::pinsClockless();
+        fresh = false;  // the values that timed the line are no step's
         startSteps();
-        watching = true;
+        watching = !sbp::pinsByte;  // with a model no pin is set up: nothing to switch off, and a slow model is no lost computer
       }
       break;
     case sbp::SET:
@@ -222,6 +261,9 @@ void serve() {
   while (rx_tail != rx_head) {
     const uint8_t b = rx[rx_tail];
     rx_tail = static_cast<uint8_t>((rx_tail + 1) & (sizeof rx - 1));
+    if (sbp::pinsByte) {
+      if (const uint8_t got = sbp::pinsByte(b)) pinsCame(got);
+    }
     if (const uint16_t n = reader.feed(b)) hear(reader.body, n);
   }
   // until the computer says go, say hello again and again: it may have opened the port just now
@@ -231,6 +273,10 @@ void serve() {
 }
 
 }  // namespace
+
+// pins.cpp's takes its place in every program that sets a pin up, since that call brings the file in. With a model
+// behind the pins the file isn't built, and there is nothing to switch off.
+__attribute__((weak)) void outputsOff() {}
 
 uint32_t millis() {
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { return now_ms; }
@@ -276,6 +322,13 @@ void startTimer1() {
 
 using namespace simplicial_board;
 
+// for the file that stands for the pins: it waits as long as a real reading takes
+void sbp::waitMicroseconds(uint16_t us) {
+  const uint32_t from = simplicial_board::micros();
+  while (simplicial_board::micros() - from < us) {
+  }
+}
+
 ISR(TIMER1_OVF_vect) { tick(); }
 
 ISR(TIMER1_COMPA_vect) {
@@ -320,7 +373,12 @@ bool Timer::due() {
     running = false;
     const uint32_t took = micros() - step_from;
     if (took > longest_us) longest_us = took < 0xFFFF ? static_cast<uint16_t>(took) : 0xFFFF;
-    if (every_n && !stopped && --countdown == 0) {
+    if (sbp::pinsByte) {
+      if (!stopped) sendOuts();
+      if (clockless) {  // the next one needs no tick: it is due, and runs as its values come
+        ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { due_number = current + 1, pending = true; }
+      }
+    } else if (every_n && !stopped && --countdown == 0) {
       countdown = every_n;
       sendSignals();
     }
@@ -328,9 +386,19 @@ bool Timer::due() {
   serve();
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
     if (stopped || !pending) return false;
+    if (sbp::pinsByte && !fresh) {
+      waiting = !clockless;
+      return false;
+    }
     pending = false;
     running = true;
     current = due_number;
+    if (waiting) in_period = 0;  // the next step a period after this late one
+  }
+  if (sbp::pinsByte) {
+    if (waiting && current && waited != 0xFFFF) ++waited;  // step 0 is due at GO, before its values
+    waiting = fresh = false;
+    sbp::pinsUsed();
   }
   step_from = micros();
   return true;

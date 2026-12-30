@@ -105,6 +105,7 @@ void Board::reset() {
   avr_regbit_set(avr_, avr_->reset_flags.extrf);
   to_board_.clear();
   from_board_.clear();
+  next_byte_ = 0;  // the emulator's count of cycles starts again
   for (Pin& p : pins_) p.level = false;
 }
 

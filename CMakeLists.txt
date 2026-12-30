@@ -52,17 +52,23 @@ if(NOT library)
     VERBATIM)
 endif()
 set(programs "")
-# name, source, defines, -O level
+# name, source, defines, -O level; MODEL after them: with a model behind the pins
 function(board_program name source defs opt)
+  set(model "")
+  set(line "")
+  if(ARGN STREQUAL "MODEL")
+    set(model 1)
+    set(line ${SIMPLICIAL}/engine/boards/program/simplicial_pins_line.cpp)
+  endif()
   set(out ${CMAKE_CURRENT_BINARY_DIR}/programs/${name})
   get_filename_component(source "${source}" ABSOLUTE)
   add_custom_command(
     OUTPUT ${out}/program.elf
     COMMAND ${CMAKE_COMMAND} -E env AVR_GCC=${AVR_GCC} SIMPLICIAL=${SIMPLICIAL} LIBRARY=${library} OPT=${opt}
-            "DEFS=${defs}" ${CMAKE_CURRENT_SOURCE_DIR}/tools/avr-build.sh
+            "DEFS=${defs}" MODEL=${model} ${CMAKE_CURRENT_SOURCE_DIR}/tools/avr-build.sh
             ${out} ${source}
     DEPENDS ${source} ${board_sources} ${library} ${SIMPLICIAL}/engine/boards/include/paperboat/boards/board_protocol.h
-            tools/avr-build.sh
+            tools/avr-build.sh ${line}
     VERBATIM)
   set(programs ${programs} ${out}/program.elf PARENT_SCOPE)
 endfunction()
@@ -71,6 +77,7 @@ foreach(p check_inputs check_pwm check_servo check_run check_flow blink_alone ch
 endforeach()
 board_program(check_run_stop tests/programs/check_run.cpp "-DSTOP_LATE=true" -Os)
 board_program(check_line tests/programs/check_line.cpp "-DNSIGNALS=28 -DDT_MS=3" -Os)
+board_program(check_model tests/programs/check_model.cpp "" -Os MODEL)
 if(WRITTEN)
   foreach(p written_pins written_motor)
     # as the program is written: a block whose output nothing reads keeps its line

@@ -2,7 +2,8 @@
 # Builds a program for an Uno R3 with the board's library as the package holds it, as the toolkit's Run does.
 #   AVR_GCC=<the toolchain's folder> SIMPLICIAL=<a Simplicial checkout> [BOARD=<the package's board folder>]
 #     [LIBRARY=<libsimplicial_uno.a, BOARD's without it: library.sh builds it>] [OPT=-Os] [STD=gnu++17] [DEFS=-DX=1]
-#     avr-build.sh <out folder> <program.cpp>...
+#     [MODEL=1] avr-build.sh <out folder> <program.cpp>...
+# With MODEL, a model is behind the pins, as in a run of Simplicial with one.
 # Writes <out>/program.elf and <out>/program.hex.
 set -eu
 : "${AVR_GCC:?the folder of avr-gcc, the one with bin/ in it}"
@@ -27,5 +28,13 @@ for f in "$@"; do
   programs="$programs $o"
 done
 
-"$AVR_GCC/bin/avr-g++" $flags -Wl,--gc-sections $programs "$out/main.o" "$library" -lm -o "$out/program.elf"
+# Simplicial's file for the pins' values, linked as it is, before the library: what a program calls of the pins is then
+# there already, so the library's own parts for the pins stay out, and the core's weak references find Simplicial's
+line=""
+if [ -n "${MODEL:-}" ]; then
+  line="$out/line.o"
+  "$AVR_GCC/bin/avr-g++" $flags -c "$SIMPLICIAL/engine/boards/program/simplicial_pins_line.cpp" -o "$line"
+fi
+
+"$AVR_GCC/bin/avr-g++" $flags -Wl,--gc-sections $programs "$out/main.o" $line "$library" -lm -o "$out/program.elf"
 "$AVR_GCC/bin/avr-objcopy" -O ihex -R .eeprom "$out/program.elf" "$out/program.hex"
