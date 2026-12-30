@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# test.sh <folder with the two archives> [<work folder>]: the archives alone, unpacked somewhere else, in a folder
+# test.sh <folder with the three archives> [<work folder>]: the archives alone, unpacked somewhere else, in a folder
 # whose name has spaces, build this repository's programs and pass its tests, send through the Uno's bootloader in
 # the emulator, and give the board report's sizes and step time. Needs a C++20 compiler, CMake, libelf and SIMPLICIAL,
 # a Simplicial checkout.
 set -euo pipefail
 : "${SIMPLICIAL:?a Simplicial checkout, which has the protocol}"
 
-# the emulator and the Uno's bootloader (GPL-2.0-or-later, from the Arduino AVR core 1.8.8), neither kept here
-simavr_commit=56ceb63de7a9529f24eddd3f5114c6a38fb3a1ae
+# the Uno's bootloader (GPL-2.0-or-later, from the Arduino AVR core 1.8.8), not kept here
 optiboot_url=https://raw.githubusercontent.com/arduino/ArduinoCore-avr/1.8.8/bootloaders/optiboot/optiboot_atmega328.hex
 optiboot_sha256=3fe5f1e25110ba20ca8ec7b520c1146417bcf864c80ebd960edeb16efa5b9a61
 # the motor flow as the board's report measured it with avr-gcc 15.3.0: bytes of flash and RAM, µs a step
@@ -27,17 +26,19 @@ jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
 tools="$work/some other folder/tools"
 rm -rf "$tools" "$work/test-build" "$work/sizes"
 mkdir -p "$tools"
-for archive in "$archives"/avr-gcc-*.tar.gz "$archives"/avrdude-*.tar.gz; do
+for archive in "$archives"/avr-gcc-*.tar.gz "$archives"/avrdude-*.tar.gz "$archives"/avr-emulator-*.tar.gz; do
   tar -xzf "$archive" -C "$tools"
 done
 gcc="$tools/avr-gcc"
 dude="$tools/avrdude"
+emulator="$tools/avr-emulator"
 python3 -I "$here/pack.py" check "$gcc"
 python3 -I "$here/pack.py" check "$dude"
+python3 -I "$here/pack.py" check "$emulator"
 
 echo "== what the programs ask of this computer"
 programs() {
-  find "$gcc/bin" "$gcc/avr/bin" "$gcc/libexec" "$dude/bin" -type f -print
+  find "$gcc/bin" "$gcc/avr/bin" "$gcc/libexec" "$dude/bin" "$emulator/bin" -type f -print
 }
 if [ "$(uname -s)" = Darwin ]; then
   programs | while IFS= read -r f; do
@@ -78,12 +79,7 @@ if [ "$(uname -s)" = Darwin ]; then
   libelf_for_make=(HOMEBREW_PREFIX=/nonexistent
     "C_LIBELF=-DHAVE_LIBELF=1 -I$libelf/include -I$libelf/include/libelf" "LD_LIBELF=-L$libelf/lib -lelf")
 fi
-if [ ! -d "$work/simavr/.git" ]; then
-  git init -q "$work/simavr"
-  git -C "$work/simavr" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 fetch -q --depth 1 \
-    https://github.com/buserror/simavr "$simavr_commit"
-  git -C "$work/simavr" checkout -q FETCH_HEAD
-fi
+[ -d "$work/simavr/.git" ] || simavr_into "$work/simavr"
 make -C "$work/simavr/simavr" libsimavr ${libelf_for_make[@]+"${libelf_for_make[@]}"} >"$work/simavr.log" 2>&1 ||
   { tail -50 "$work/simavr.log" && exit 1; }
 curl -fsSL --connect-timeout 30 --max-time 300 --retry 5 -o "$work/optiboot_atmega328.hex" "$optiboot_url"
@@ -91,11 +87,11 @@ curl -fsSL --connect-timeout 30 --max-time 300 --retry 5 -o "$work/optiboot_atme
 
 echo "== the repository's programs and tests, built by the unpacked tools"
 cmake -S "$repo" -B "$work/test-build" -DAVR_GCC="$gcc" -DSIMAVR="$work/simavr" -DAVRDUDE="$dude" \
-  -DOPTIBOOT="$work/optiboot_atmega328.hex" -DSIMPLICIAL="$SIMPLICIAL"
+  -DOPTIBOOT="$work/optiboot_atmega328.hex" -DEMULATOR="$emulator/bin/avr-emulator" -DSIMPLICIAL="$SIMPLICIAL"
 cmake --build "$work/test-build" -j "$jobs"
 ctest --test-dir "$work/test-build" --output-on-failure -V | tee "$work/ctest.log"
-# all of the licence, sim and upload ran and passed; CMake 4 no longer says "0 tests failed"
-grep -qE '100% tests passed(, 0 tests failed)? out of 3' "$work/ctest.log"
+# all of the licence, sim, emulator and upload ran and passed; CMake 4 no longer says "0 tests failed"
+grep -qE '100% tests passed(, 0 tests failed)? out of 4' "$work/ctest.log"
 
 echo "== sizes and step time against the board's report, within 2 %"
 within() {  # <name> <got> <the report's>

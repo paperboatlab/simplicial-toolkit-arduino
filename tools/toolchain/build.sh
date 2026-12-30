@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# build.sh <out folder> [<work folder>]: builds avr-gcc and avrdude for this computer from the released sources in
-# pins.sh, and writes avr-gcc-<version>-<platform>.tar.gz and avrdude-<version>-<platform>.tar.gz into <out folder>.
+# build.sh <out folder> [<work folder>]: builds avr-gcc, avrdude and the chip's emulator for this computer from the
+# released sources in pins.sh, and writes avr-gcc-<version>-<platform>.tar.gz, avrdude-<version>-<platform>.tar.gz and
+# avr-emulator-<version>-<platform>.tar.gz into <out folder>.
 # The work folder's path must have no spaces. JOBS=<n> compiles that many files at once (every core without it).
 # Linux builds go through linux.sh, so that they run on glibc 2.34.
 set -euo pipefail
@@ -42,6 +43,7 @@ fi
 # built would not run.
 gcc_prefix=/nonexistent/avr-gcc
 avrdude_prefix=/nonexistent/avrdude
+emulator_root=$work/stage/nonexistent/avr-emulator  # copied from here into its archive: it finds nothing beside itself
 stage=$work/stage
 src=$work/src
 gcc_root=$stage$gcc_prefix
@@ -132,6 +134,19 @@ build_avrdude() (
   DESTDIR="$stage" cmake --install "$work/build/avrdude"
 )
 
+build_emulator() (
+  simavr_into "$src/simavr"
+  # without libelf, which not every computer has: the emulator reads Intel HEX itself. The headers that name the chips
+  # are made first, on their own: with them, make -j compiles before they are there
+  local simavr_make=(make -C "$src/simavr/simavr" HOMEBREW_PREFIX=/nonexistent
+    C_LIBELF= LD_LIBELF= C_LIBDWARF= LD_LIBDWARF=)
+  "${simavr_make[@]}" config
+  "${simavr_make[@]}" libsimavr -j"$jobs"
+  mkdir -p "$emulator_root/bin"
+  "${CXX:-c++}" -std=c++20 -O2 $ldflags -isystem "$src/simavr/simavr/sim" "$here/../emulator/emulator.cpp" \
+    "$src"/simavr/simavr/obj-*/libsimavr.a -o "$emulator_root/bin/avr-emulator"
+)
+
 strip_programs() {  # <folder or file>...: every program and plugin in them that runs on this computer
   find "$@" -type f | while IFS= read -r f; do
     case "$(od -An -tx1 -N4 "$f" | tr -d ' ')" in
@@ -201,9 +216,23 @@ offered beside this archive.
 EOF
 }
 
+finish_emulator() {
+  local r=$emulator_root
+  strip_programs "$r/bin"
+  licences "$r/licenses/simavr" "$src/simavr/COPYING"
+  cp "$here/LICENSE" "$r/licenses/avr-emulator-LICENSE"
+  cat >"$r/README" <<EOF
+An emulator of the ATmega328P, for running a flow with no board: avr-emulator <program.hex> <line>. It is simavr
+$simavr ($simavr_commit) and a program of ours around it, built by paperboatlab for $platform for the Paperboat
+Simplicial Toolkit for Arduino. Licences are in licenses/. The exact sources and the scripts that built this are in
+avr-tools-sources.tar.gz, offered beside this archive.
+EOF
+}
+
 pack() {
   python3 -I "$here/pack.py" pack "$gcc_root" "$out/avr-gcc-$gcc-$platform.tar.gz"
   python3 -I "$here/pack.py" pack "$avrdude_root" "$out/avrdude-$avrdude-$platform.tar.gz"
+  python3 -I "$here/pack.py" pack "$emulator_root" "$out/avr-emulator-$simavr-$platform.tar.gz"
 }
 
 step sources_unpacked
@@ -212,6 +241,8 @@ step build_binutils
 step build_gcc
 step build_avr_libc
 step build_avrdude
+step build_emulator
 step finish_gcc
 step finish_avrdude
+step finish_emulator
 step pack

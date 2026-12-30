@@ -1,8 +1,10 @@
-# A tool that talks to the board, and the tests, which build the board's programs with avr-gcc and run them in simavr.
+# A tool that talks to the board, the emulator of the board (tools/emulator), and the tests, which build the board's
+# programs with avr-gcc and run them in simavr.
 # The board's library is in library/, and the package in engine/toolkit/ holds it compiled (see README.md): the programs
 # are linked with that compiled file, as a person's are.
 #   cmake -B build -DAVR_GCC=<toolchain folder> -DSIMAVR=<simavr sources, built>
 #     [-DAVRDUDE=<avrdude folder> -DOPTIBOOT=<optiboot_atmega328.hex of the Arduino AVR core>]
+#     [-DEMULATOR=<the emulator's program, to try it in place of one built here>]
 cmake_minimum_required(VERSION 3.20)
 project(toolkit-for-arduino-board CXX)
 set(CMAKE_CXX_STANDARD 20)
@@ -32,6 +34,7 @@ set(AVRDUDE "" CACHE PATH "avrdude's folder, with bin/ and etc/: the upload test
 set(OPTIBOOT "" CACHE FILEPATH "the Uno's bootloader, for the upload test (GPL-2.0-or-later, not kept here)")
 set(WRITTEN "" CACHE PATH "the programs Simplicial wrote from its pin blocks (PAPERBOAT_TEST_PROGRAMS)")
 set(LIBRARY "" CACHE FILEPATH "libsimplicial_uno.a as a release gives it out; without it, built from library/")
+set(EMULATOR "" CACHE FILEPATH "the emulator as the tools' archive has it; without it, built from tools/emulator/")
 if(NOT AVR_GCC OR NOT SIMAVR)
   message(WARNING "without -DAVR_GCC and -DSIMAVR the board's programs are neither built nor tried")
   return()
@@ -93,6 +96,17 @@ target_include_directories(test_sim SYSTEM PRIVATE ${SIMAVR}/simavr/sim)
 target_link_libraries(test_sim paperboat::board_line ${simavr_lib} elf)
 add_dependencies(test_sim board_programs)
 add_test(NAME sim COMMAND test_sim ${CMAKE_CURRENT_BINARY_DIR}/programs)
+set(emulator ${EMULATOR})
+if(NOT emulator)
+  add_executable(avr-emulator tools/emulator/emulator.cpp)
+  target_include_directories(avr-emulator SYSTEM PRIVATE ${SIMAVR}/simavr/sim)
+  target_link_libraries(avr-emulator ${simavr_lib} elf)
+  set(emulator $<TARGET_FILE:avr-emulator>)
+endif()
+add_executable(test_emulator tests/test_emulator.cpp)
+target_link_libraries(test_emulator paperboat::board_line)
+add_dependencies(test_emulator board_programs)
+add_test(NAME emulator COMMAND test_emulator ${emulator} ${CMAKE_CURRENT_BINARY_DIR}/programs)
 if(WRITTEN)
   add_test(NAME written COMMAND test_sim ${CMAKE_CURRENT_BINARY_DIR}/programs --written)
 endif()
