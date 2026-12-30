@@ -38,7 +38,7 @@ jobs:
           paperboat runtime pull omc
           paperboat package install modelica-standard-library
       - name: This release's toolkit, whose board file Articula reads
-        run: paperboat toolkit install toolkit-for-arduino --path engine/toolkit/toolkit-for-arduino
+        run: paperboat toolkit install arduino --path engine/toolkit/arduino
       - name: The station, made from the model
         run: tools/rig-station.sh "$RUNNER_TEMP/station"
       - name: On the release

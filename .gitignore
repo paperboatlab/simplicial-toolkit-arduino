@@ -1,6 +1,6 @@
 build/
 engine/build/
 # built by tools/library.sh, never committed
-engine/toolkit/toolkit-for-arduino/board/libsimplicial_uno.a
-engine/toolkit/toolkit-for-arduino/board/simplicial_arduino.h
-engine/toolkit/toolkit-for-arduino/board/*.zip
+engine/toolkit/arduino/board/libsimplicial_uno.a
+engine/toolkit/arduino/board/simplicial_arduino.h
+engine/toolkit/arduino/board/*.zip

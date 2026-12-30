@@ -6,11 +6,11 @@
 #     [-DAVRDUDE=<avrdude folder> -DOPTIBOOT=<optiboot_atmega328.hex of the Arduino AVR core>]
 #     [-DEMULATOR=<the emulator's program, to try it in place of one built here>]
 cmake_minimum_required(VERSION 3.20)
-project(toolkit-for-arduino-board CXX)
+project(arduino-board CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_compile_options(-Wall -Wextra -Werror)
-set(BOARD ${CMAKE_CURRENT_SOURCE_DIR}/engine/toolkit/toolkit-for-arduino/board)
+set(BOARD ${CMAKE_CURRENT_SOURCE_DIR}/engine/toolkit/arduino/board)
 
 # the computer's end of the line is Simplicial's, and so is the protocol, which it writes beside the library in every
 # build as simplicial_protocol.h

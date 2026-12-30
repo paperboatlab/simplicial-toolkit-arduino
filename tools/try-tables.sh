@@ -25,7 +25,7 @@ at_least() {
 }
 
 [ -x "$simplicial" ] || paperboat app install simplicial
-paperboat toolkit install toolkit-for-arduino --path "$root/engine/toolkit/toolkit-for-arduino"
+paperboat toolkit install arduino --path "$root/engine/toolkit/arduino"
 
 # Alone, with Simplicial
 tables run-for "$root/examples/blink/blink.psf" "$work/blink.psf" 5

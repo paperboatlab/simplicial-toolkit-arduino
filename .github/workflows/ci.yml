@@ -33,8 +33,8 @@ jobs:
           tools/compiler.sh "$RUNNER_TEMP/avr-gcc"
           AVR_GCC="$RUNNER_TEMP/avr-gcc" tools/package.sh "$RUNNER_TEMP/release"
           mkdir "$RUNNER_TEMP/given"
-          tar -xzf "$RUNNER_TEMP"/release/toolkit-for-arduino-*.tar.gz -C "$RUNNER_TEMP/given" --strip-components=1
-          echo "GIVEN=$RUNNER_TEMP/given/engine/toolkit/toolkit-for-arduino" >>"$GITHUB_ENV"
+          tar -xzf "$RUNNER_TEMP"/release/arduino-*.tar.gz -C "$RUNNER_TEMP/given" --strip-components=1
+          echo "GIVEN=$RUNNER_TEMP/given/engine/toolkit/arduino" >>"$GITHUB_ENV"
       - name: simavr
         run: |
           git init -q "$RUNNER_TEMP/simavr"
@@ -67,8 +67,8 @@ jobs:
           tools/compiler.sh "$RUNNER_TEMP/avr-gcc"
           AVR_GCC="$RUNNER_TEMP/avr-gcc" tools/package.sh "$RUNNER_TEMP/release"
           mkdir "$RUNNER_TEMP/given"
-          tar -xzf "$RUNNER_TEMP"/release/toolkit-for-arduino-*.tar.gz -C "$RUNNER_TEMP/given" --strip-components=1
-          echo "GIVEN=$RUNNER_TEMP/given/engine/toolkit/toolkit-for-arduino" >>"$GITHUB_ENV"
+          tar -xzf "$RUNNER_TEMP"/release/arduino-*.tar.gz -C "$RUNNER_TEMP/given" --strip-components=1
+          echo "GIVEN=$RUNNER_TEMP/given/engine/toolkit/arduino" >>"$GITHUB_ENV"
       - name: Configure
         run: cmake -S simplicial/engine -B simplicial/engine/build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPAPERBOAT_BUILD_TESTS=ON
       - name: Build
@@ -153,5 +153,5 @@ jobs:
           gh release download -R paperboatlab/paperboat -p 'paperboat-cli_*.deb' -D "$RUNNER_TEMP"
           sudo apt-get update && sudo apt-get install -y --no-install-recommends "$RUNNER_TEMP"/paperboat-cli_*.deb
           tools/package.sh "$RUNNER_TEMP/release"
-          test -f "$RUNNER_TEMP/release/toolkit-for-arduino-${GITHUB_REF_NAME#v}.tar.gz"  # the tag is the package's version
+          test -f "$RUNNER_TEMP/release/arduino-${GITHUB_REF_NAME#v}.tar.gz"  # the tag is the package's version
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/release/* --clobber

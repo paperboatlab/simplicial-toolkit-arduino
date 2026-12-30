@@ -12,13 +12,13 @@ Arduino® is a trademark of Arduino S.r.l.
 
 ## Use it
 
-You need an Arduino Uno R3, Paperboat 0.19.0 or newer and Simplicial 0.17.0 or newer, on Linux (x86_64, glibc 2.38 or
+You need an Arduino Uno R3, Paperboat 0.20.0 or newer and Simplicial 0.18.0 or newer, on Linux (x86_64, glibc 2.38 or
 newer, as Fedora, Ubuntu 24.04 and Debian 13 have) or on a Mac with Apple silicon (macOS 14 or newer). The compiler and
 the program that sends come with the package: you install nothing else.
 
 ```sh
 paperboat app install simplicial
-paperboat package install toolkit-for-arduino
+paperboat package install arduino
 ```
 
 The examples each work alone, with their one app and nothing plugged in, and together, as one motor: Pololu's 12 V
@@ -56,7 +56,7 @@ AVR_GCC=<tools>/avr-gcc SIMPLICIAL="$SIMPLICIAL" tools/library.sh   # the librar
 cmake -S "$SIMPLICIAL/engine" -B build/engine -G Ninja -DCMAKE_BUILD_TYPE=Release -DPAPERBOAT_BUILD_TESTS=ON
 cmake --build build/engine -j4 --target paperboat_pins_tests
 export PAPERBOAT_TEST_PINS="knob=A0 turn=A5 dim=D6 a=D2 b=D3 button=D7 lamp=D8 trigger=D12 echo=D4 arm=D10 drive=D9"  # as the emulator has them
-PAPERBOAT_TEST_BOARD=$PWD/engine/toolkit/toolkit-for-arduino PAPERBOAT_TEST_TOOLS=<tools> \
+PAPERBOAT_TEST_BOARD=$PWD/engine/toolkit/arduino PAPERBOAT_TEST_TOOLS=<tools> \
   PAPERBOAT_TEST_PROGRAMS=$PWD/build/written build/engine/tests/paperboat_pins_tests
 ```
 
@@ -70,7 +70,7 @@ cmake --build build/board -j4 && ctest --test-dir build/board
 
 ## CI
 
-[![ci](https://github.com/paperboatlab/simplicial-toolkit-for-arduino/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/paperboatlab/simplicial-toolkit-for-arduino/actions/workflows/ci.yml?query=branch%3Adev)
+[![ci](https://github.com/paperboatlab/simplicial-toolkit-arduino/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/paperboatlab/simplicial-toolkit-arduino/actions/workflows/ci.yml?query=branch%3Adev)
 tries the board's library and the written programs in the emulator, and the install on clean Fedora, Ubuntu and Debian
 (`tools/try-clean.sh`; `tools/try-mac.sh` on a Mac). Run by hand, it installs what is published instead, by name.
 

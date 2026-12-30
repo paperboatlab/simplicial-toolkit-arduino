@@ -3,7 +3,7 @@
 # Paperboat, and the board's tools. package.sh then makes the package file. Needs gh, signed in.
 # With PUBLISHED=true only Paperboat's packages: Simplicial and the toolkit are then installed by name.
 set -eu
-repo=paperboatlab/simplicial-toolkit-for-arduino
+repo=paperboatlab/simplicial-toolkit-arduino
 mkdir -p "$1"
 packages="$(cd "$1" && pwd)"
 

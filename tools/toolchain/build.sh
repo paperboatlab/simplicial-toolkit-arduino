@@ -94,7 +94,7 @@ build_gcc() (
     --prefix="$gcc_prefix" --target=avr --enable-languages=c,c++ --with-multilib-list="$archs" \
     --disable-nls --disable-libssp --disable-libcc1 --disable-werror --without-isl --without-zstd $zlib \
     --enable-version-specific-runtime-libs --with-pkgversion=Paperboat --with-stage1-ldflags="$ldflags" \
-    --with-bugurl=https://github.com/paperboatlab/simplicial-toolkit-for-arduino/issues
+    --with-bugurl=https://github.com/paperboatlab/simplicial-toolkit-arduino/issues
   make -j"$jobs" MAKEINFO=true
   make install DESTDIR="$stage" MAKEINFO=true
 )

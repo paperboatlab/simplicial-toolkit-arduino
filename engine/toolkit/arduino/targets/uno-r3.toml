@@ -1,4 +1,4 @@
-# The Arduino Uno R3, as a flow names it: toolkit-for-arduino/uno-r3. Arduino® is a trademark of Arduino S.r.l.
+# The Arduino Uno R3, as a flow names it: arduino/uno-r3. Arduino® is a trademark of Arduino S.r.l.
 name = "Arduino Uno R3"
 short = "Uno R3"
 usb = ["2341:0043", "2341:0243", "2341:006a", "2341:0001", "2a03:0043"]

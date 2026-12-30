@@ -1,7 +1,7 @@
 #!/bin/sh
 # package.sh OUT: what a release gives out, from a clean copy of this commit's files (`package pack` takes everything in a
-# folder, ignored build folders too). OUT gets toolkit-for-arduino-<version>.tar.gz, the archive the index entry names,
-# and, where Paperboat is, the package's file toolkit-for-arduino-<version>.pbpkg. Both hold the board's file, the
+# folder, ignored build folders too). OUT gets arduino-<version>.tar.gz, the archive the index entry names,
+# and, where Paperboat is, the package's file arduino-<version>.pbpkg. Both hold the board's file, the
 # headers a written program includes, main(), the library compiled (also as the ZIP the Arduino app installs), the
 # examples and the licence: no source of the library. The same commit makes the same archive.
 #   PAPERBOAT=<the paperboat to pack with, `paperboat` without it>  AVR_GCC=<the compiler, compiler.sh's without it>
@@ -13,7 +13,7 @@ tree="$(mktemp -d)"
 trap 'rm -rf "$tree"' EXIT
 version="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$root/paperboat-package.toml")"
 host="$(sed -n 's/^host *= *">=\([^"]*\)".*/\1/p' "$root/paperboat-package.toml")"
-name="toolkit-for-arduino-$version"
+name="arduino-$version"
 
 # what goes out
 mkdir "$tree/$name" "$tree/build"
@@ -36,7 +36,7 @@ if [ -z "${AVR_GCC:-}" ]; then
   AVR_GCC="$tree/avr-gcc"
 fi
 AVR_GCC="$AVR_GCC" SIMPLICIAL="$tree/simplicial" \
-  "$tree/build/tools/library.sh" "$tree/$name/engine/toolkit/toolkit-for-arduino/board"
+  "$tree/build/tools/library.sh" "$tree/$name/engine/toolkit/arduino/board"
 
 if command -v "${PAPERBOAT:-paperboat}" >/dev/null; then
   "${PAPERBOAT:-paperboat}" package pack "$tree/$name" --to "$out"

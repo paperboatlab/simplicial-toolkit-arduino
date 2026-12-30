@@ -15,7 +15,7 @@ sum="$(echo "$line" | sed 's/.*sha256 = "\([^"]*\)".*/\1/')"
 file="$(basename "$url")"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-gh release download "$(basename "$(dirname "$url")")" -R paperboatlab/simplicial-toolkit-for-arduino -p "$file" -D "$tmp"
+gh release download "$(basename "$(dirname "$url")")" -R paperboatlab/simplicial-toolkit-arduino -p "$file" -D "$tmp"
 sha256="sha256sum"
 command -v sha256sum >/dev/null || sha256="shasum -a 256"  # a Mac
 echo "$sum  $tmp/$file" | $sha256 -c -

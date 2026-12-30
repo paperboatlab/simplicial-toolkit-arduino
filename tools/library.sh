@@ -11,7 +11,7 @@ set -eu
 : "${AVR_GCC:?the folder of avr-gcc, the one with bin/ in it}"
 : "${SIMPLICIAL:?a Simplicial checkout, which has the protocol}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-board="$root/engine/toolkit/toolkit-for-arduino/board"
+board="$root/engine/toolkit/arduino/board"
 mkdir -p "${1:-$board}"
 out="$(cd "${1:-$board}" && pwd)"
 work="$(mktemp -d)"
@@ -73,7 +73,7 @@ maintainer=paperboatlab
 sentence=The board's library for a sketch that Simplicial keeps, on an Arduino Uno R3.
 paragraph=See LICENSE.
 category=Other
-url=https://github.com/paperboatlab/simplicial-toolkit-for-arduino
+url=https://github.com/paperboatlab/simplicial-toolkit-arduino
 architectures=avr
 precompiled=true
 END

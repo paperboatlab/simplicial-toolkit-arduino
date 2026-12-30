@@ -8,7 +8,7 @@
 set -eu
 : "${AVR_GCC:?the folder of avr-gcc, the one with bin/ in it}"
 : "${SIMPLICIAL:?a Simplicial checkout, which has the protocol}"
-lib="${BOARD:-$(cd "$(dirname "$0")/../engine/toolkit/toolkit-for-arduino/board" && pwd)}"
+lib="${BOARD:-$(cd "$(dirname "$0")/../engine/toolkit/arduino/board" && pwd)}"
 library="${LIBRARY:-$lib/libsimplicial_uno.a}"
 out="$1"
 shift
