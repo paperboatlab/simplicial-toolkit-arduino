@@ -2,7 +2,8 @@
 # try-tables.sh WORK: the examples as a person has them. Each alone, with its one app, then together.
 # .github/workflows/examples.yml runs it on a clean computer with Paperboat.
 # WORK is a new folder for all this makes, Paperboat's own folders too. An app that is there already is used.
-# Every run here is on this computer: no board is opened. The emulated Uno is tried by the tests (CMakeLists.txt).
+# No board is opened: every run here is on this computer, the last on an emulated Uno. The package is built from
+# this commit first, so that the board's library and tools are there as a person has them (needs gh, signed in).
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p "$1"
@@ -12,7 +13,8 @@ export PAPERBOAT_HOME="$work/paperboat"
 # touched
 PAPERBOAT_RUNTIME_DIR="$(mktemp -d)"
 export PAPERBOAT_RUNTIME_DIR
-trap 'rm -rf "$PAPERBOAT_RUNTIME_DIR"' EXIT
+station=""
+trap '[ -z "$station" ] || kill "$station" 2>/dev/null || true; rm -rf "$PAPERBOAT_RUNTIME_DIR"' EXIT
 simplicial="$PAPERBOAT_HOME/apps/simplicial/bin/simplicial"
 articula="$PAPERBOAT_HOME/apps/articula/bin/articula"
 tables() { python3 -I "$root/tools/tables.py" "$@"; }
@@ -20,7 +22,8 @@ tables() { python3 -I "$root/tools/tables.py" "$@"; }
 run() { timeout 600 "$simplicial" open "$1" --run >"$2" 2>&1 || { cat "$2"; exit 1; }; }
 
 [ -x "$simplicial" ] || paperboat app install simplicial
-paperboat toolkit install arduino --path "$root/engine/toolkit/arduino"
+sh "$root/tools/package.sh" "$work/package"
+paperboat package install --from "$work"/package/arduino-*.pbpkg
 
 # Alone, with Simplicial
 tables run-for "$root/examples/blink/blink.psf" "$work/blink.psf" 5
@@ -42,3 +45,13 @@ echo "Motor rig, built: the station opens and runs"
 tables run-for "$work/motor-rig-station/motor-speed.psf" "$work/motor-rig-station/mil.psf" 3
 run "$work/motor-rig-station/mil.psf" "$work/mil.log"
 tables motor "$work/mil.log" "Motor speed on the rig, the model behind the pins (MIL)" motor-rig
+
+# The same flow and station, the program on an emulated Uno and the rig behind its pins (SIL)
+port="$(tables free-port)"
+"$simplicial" run "$work/motor-rig-station/motor-rig.pst" --port "$port" >"$work/station-sil.log" 2>&1 &
+station=$!
+tables emulated "$work/motor-rig-station/mil.psf" "$port" >"$work/sil.log" ||
+  { cat "$work/station-sil.log" "$work/sil.log"; exit 1; }
+kill "$station"
+station=""
+tables motor "$work/sil.log" "Motor speed on the rig, its program on an emulated Uno (SIL)" motor-rig
