@@ -39,16 +39,16 @@ model MotorRig "A geared motor with an encoder on an Uno"
       Text(extent = {{-100, 140}, {100, 105}}, textString = "%name")}));
   end Motor;
 
-  PaperboatBoards.toolkit_for_arduino.uno_r3 uno
+  PaperboatHardware.ArduinoUnoR3 uno
     annotation(Placement(transformation(origin = {-90, -10}, extent = {{-10, -10}, {10, 10}})));
-  PaperboatBoards.Parts.Driver driver(supply = 12)
+  PaperboatHardware.Parts.Driver driver(supply = 12)
     annotation(Placement(transformation(origin = {80, 40}, extent = {{-10, -10}, {10, 10}})));
   // Pololu's 12 V gearmotor #4884, 34:1
   Motor motor(R = 20.8, k = 0.60, d = 2.0e-3, J = 6e-4)
     annotation(Placement(transformation(origin = {150, 40}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Mechanics.Rotational.Components.Inertia load(J = 5e-4)
     annotation(Placement(transformation(origin = {200, 40}, extent = {{-10, -10}, {10, 10}})));
-  PaperboatBoards.Parts.Encoder encoder(a = "D2", b = "D3")
+  PaperboatHardware.Parts.Encoder encoder(a = "D2", b = "D3")
     annotation(Placement(transformation(origin = {250, 40}, extent = {{-10, -10}, {10, 10}})));
   Modelica.Electrical.Analog.Basic.Ground ground
     annotation(Placement(transformation(origin = {120, -30}, extent = {{-10, -10}, {10, 10}})));

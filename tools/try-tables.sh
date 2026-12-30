@@ -41,7 +41,7 @@ paperboat runtime pull omc
 paperboat package install modelica-standard-library
 if ! ARTICULA="$articula" sh "$root/tools/rig-station.sh" "$work/station" >"$work/station.log" 2>&1; then
   # an Articula from before the board's part doesn't know the Uno in the model
-  if grep -q PaperboatBoards "$work/station.log"; then
+  if grep -q PaperboatHardware "$work/station.log"; then
     echo "skipped: the motor rig and what runs on it. This Articula has no part for the Uno"
     exit 0
   fi
