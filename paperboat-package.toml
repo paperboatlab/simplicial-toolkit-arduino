@@ -35,7 +35,7 @@ source      = { path = "examples/motor-speed" }
 [[addon]]
 kind        = "example"
 name        = "motor-rig"
-description = "A geared motor with an encoder on the Uno's pins, as a model in Articula"
+description = "A geared motor with an encoder on the Uno's pins, as a model in Articula 0.15.0 or newer"
 app         = "articula"
 source      = { path = "examples/motor-rig" }
 
