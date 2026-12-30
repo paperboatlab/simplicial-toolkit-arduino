@@ -22,7 +22,7 @@ fi
 
 case $step in
   build) packages="gcc gcc-c++ make cmake git bison flex patch xz bzip2 diffutils file findutils m4 python3 which libstdc++-static" ;;
-  test) packages="gcc-c++ make cmake git findutils diffutils which python3 elfutils-libelf-devel pkgconf-pkg-config binutils" ;;
+  test) packages="gcc-c++ make cmake git findutils diffutils which python3 elfutils-libelf-devel pkgconf-pkg-config binutils zip" ;;
   *)
     echo "usage: linux.sh build|test <folder>" >&2
     exit 1
