@@ -4,13 +4,13 @@
   "flow": {
     "nodes": [
       { "id": "knob", "type": "analog_in", "pos": [0, 0], "params": { "pin": "A0" } },
-      { "id": "model_knob", "type": "constant", "pos": [-160, 0], "params": { "value": 0.5 } },
-      { "id": "speed", "type": "gain", "pos": [180, 0], "params": { "k": 100 } },
+      { "id": "model_knob", "type": "constant", "pos": [-160, 0], "params": { "value": 0.625 } },
+      { "id": "speed", "type": "gain", "pos": [180, 0], "params": { "k": 16 } },
       { "id": "error", "type": "sum", "pos": [320, 0], "params": { "signs": "+-" } },
-      { "id": "pid", "type": "pid", "pos": [460, 0], "params": { "kp": 0.02, "ki": 0.06, "u_min": 0, "u_max": 1 } },
+      { "id": "pid", "type": "pid", "pos": [460, 0], "params": { "kp": 0.03, "ki": 0.5, "u_min": 0, "u_max": 1 } },
       { "id": "drive", "type": "pwm_out", "pos": [620, 0], "params": { "pin": "D9" } },
-      { "id": "motor", "type": "transfer_fn", "pos": [620, 180], "params": { "num": "100", "den": "0.36 1" } },
-      { "id": "shaft", "type": "encoder", "pos": [320, 180], "params": { "a": "D2", "b": "D3", "pulses": 360 } },
+      { "id": "motor", "type": "transfer_fn", "pos": [620, 180], "params": { "num": "17.92", "den": "0.057 1" } },
+      { "id": "shaft", "type": "encoder", "pos": [320, 180], "params": { "a": "D2", "b": "D3", "pulses": 408 } },
       { "id": "plot", "type": "scope", "pos": [460, 320] },
       { "id": "uno", "type": "board", "pos": [800, 0] }
     ],

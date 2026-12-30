@@ -1,0 +1,34 @@
+# The examples alone and together (tools/try-tables.sh), on a clean computer with what is released.
+name: examples
+
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  # by hand, after a release of one of the apps
+  workflow_dispatch:
+
+concurrency:
+  group: examples-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tables:
+    name: The examples, alone and together
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Paperboat
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R paperboatlab/paperboat -p 'paperboat-cli_*.deb' -D "$RUNNER_TEMP"
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends podman "$RUNNER_TEMP"/paperboat-cli_*.deb
+      - name: The two tables
+        run: tools/try-tables.sh "$RUNNER_TEMP/tables"

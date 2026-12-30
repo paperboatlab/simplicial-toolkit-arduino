@@ -21,12 +21,20 @@ paperboat app install simplicial
 paperboat package install toolkit-for-arduino
 ```
 
-Start with the example **Blink**, which needs the Uno alone: in Simplicial press Ctrl K (⌘ K on a Mac), type its name
-and press Enter, then plug in the Uno and press **Run**. Its light blinks as fast as the slider on the Board says. A
-second example, **Motor speed**, is for a motor with an encoder. A third, **Motor rig**, is a model for
-[Articula](https://github.com/paperboatlab/articula): a geared motor with an encoder on the Uno's pins, to try a
-controller on before the real motor. A release also has it as a station for Simplicial, **Motor rig station**, which
-needs neither Articula nor OpenModelica.
+The examples each work alone, with their one app and nothing plugged in, and together, as one motor: Pololu's 12 V
+gearmotor #4884 with its 34:1 gear. A motor driver on D9 drives it and its encoder is on D2 and D3, with 408 pulses
+for each turn of the shaft. To open an example, press Ctrl K (⌘ K on a Mac), type its name and press Enter.
+
+| Example | In | Do this | What happens |
+| --- | --- | --- | --- |
+| **Blink** | Simplicial | Set **Runs on** to **This computer** and press **Run**. With the Uno: plug it in, choose **Arduino Uno R3** and press **Run** | The light blinks as fast as the slider says |
+| **Motor speed** | Simplicial | Set **Runs on** to **This computer** and press **Run** | A small motor in the flow holds 10 rad/s |
+| | | With a motor: wire the driver's input to D9, the encoder to D2 and D3 and a knob to A0, choose **Arduino Uno R3** and press **Run** | The knob sets the speed, up to 16 rad/s |
+| **Motor rig** | [Articula](https://github.com/paperboatlab/articula) | In the **Simulate** panel, set pin D9 to 0.6 and press **Simulate** | The shaft turns at 10.8 rad/s, which D2 reads |
+| **Motor rig station** | Simplicial | Set **Runs on** to **This computer** and press **Run** | The example opens Motor speed on the rig's motor, which holds 10 rad/s. The run says that D2 comes from the station |
+
+A release has the Motor rig station; it needs neither Articula nor OpenModelica. `tools/try-tables.sh` goes through
+this with the released apps, and the tests try Motor speed on an emulated Uno with a modelled motor.
 
 For a flow of your own, choose **Arduino Uno R3** at **Run settings › Target › Runs on**, and press **Run** or
 **Upload**. Run keeps the computer following the board; Upload leaves the program on it.

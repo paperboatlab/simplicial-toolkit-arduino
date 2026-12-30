@@ -405,13 +405,22 @@ void outside() {
               16e6 / fastest / 1440.0);
 }
 
-// the motor speed flow, closed around a modelled motor: 100 rad/s at full duty, a time constant of 0.36 s
+// A modelled motor and its encoder, and the knob as it is set: what closes a motor speed flow.
+struct Motor {
+  double full, tau;  // rad/s at full duty, and its time constant in seconds
+  int counts;        // changes of the encoder's two signals in a turn
+  double knob;       // volts at A0
+  double asked;      // rad/s, which the knob then asks for
+};
+
+// the motor speed flow, closed around `motor`
 // `program` gives the speed asked for as its first signal and the measured one as its second
-void motor_closed(const std::string& program) {
+void motor_closed(const std::string& program, const Motor& motor) {
   Session s(program);
   Quadrature encoder{s.board};
-  s.board.volts(0, 2.5);  // the knob half way, where there is one: 50 rad/s asked
+  s.board.volts(0, motor.knob);  // where there is one
   double speed = 0, angle = 0, high_at_last = 0;
+  double outside = 0;  // ms: the last time the shaft was more than 2 % from what was asked
   auto& pwm = s.board.watch(9);
   std::uint64_t seen = s.board.cycle();
   bool level = false;
@@ -428,9 +437,10 @@ void motor_closed(const std::string& program) {
     const double duty = static_cast<double>(high) / static_cast<double>(now - seen), dt = (now - seen) / 16e6;
     seen = now;
     high_at_last = duty;
-    speed += dt / 0.36 * (100.0 * duty - speed);
+    speed += dt / motor.tau * (motor.full * duty - speed);
     angle += speed * dt;
-    const std::int64_t target = static_cast<std::int64_t>(angle / (2 * std::numbers::pi) * 1440.0);
+    if (std::fabs(speed - motor.asked) > 0.02 * motor.asked) outside = s.board.ms();
+    const std::int64_t target = static_cast<std::int64_t>(angle / (2 * std::numbers::pi) * motor.counts);
     const int changes = static_cast<int>(target - encoder.count);
     for (int i = 0; i < std::abs(changes); ++i)
       s.board.after(16000ull * (i + 1) / (std::abs(changes) + 1), [&encoder, changes] {
@@ -446,25 +456,30 @@ void motor_closed(const std::string& program) {
   pwm.clear();
   level = s.board.level(9);
   s.board.after(16000, model);
+  const double began = s.board.ms();
   s.link.go(5);
   s.poll(6000);
+  const double settled = (outside - began) / 1000;
   CHECK(!s.signals.empty());
   if (s.signals.empty()) return;
-  CHECK_NEAR(s.signals.back().values[0], 50.0, 0.3);
-  CHECK_NEAR(speed, 50.0, 2.5);
+  CHECK_NEAR(s.signals.back().values[0], motor.asked, 0.3);
+  CHECK_NEAR(speed, motor.asked, 0.05 * motor.asked);
   double mean = 0;
   for (std::size_t i = s.signals.size() - 20; i < s.signals.size(); ++i) mean += s.signals[i].values[1] / 20;
-  CHECK_NEAR(mean, 50.0, 2.5);
+  CHECK_NEAR(mean, motor.asked, 0.05 * motor.asked);
   CHECK(s.signals.back().late == 0);
-  std::printf("motor flow: asked %.1f, measured %.1f rad/s, duty %.2f\n", s.signals.back().values[0], mean, high_at_last);
+  std::printf("motor flow: asked %.1f, measured %.1f rad/s, duty %.2f, the shaft within 2 %% after %.2f s\n",
+              s.signals.back().values[0], mean, high_at_last, settled);
   if (program != "motor_speed") return;
+  CHECK(settled < 0.6);
   s.link.set(1, 0.05f);  // kp, while it runs
   s.poll(100);
   CHECK(s.link.settled());
 }
 
-void motor_flow() { motor_closed("motor_speed"); }
-void written_motor() { motor_closed("written_motor"); }
+// the example's own motor, Pololu's #4884, with its knob at 10 rad/s; and the motor of Simplicial's written program
+void motor_flow() { motor_closed("motor_speed", {17.92, 0.057, 408 * 4, 3.125, 10.0}); }
+void written_motor() { motor_closed("written_motor", {100.0, 0.36, 360 * 4, 2.5, 50.0}); }
 
 // A program Simplicial wrote from the pin blocks (their code_test.cpp): what only a board shows, that the pins are set up
 // and each block's call does on them what it says. Its signals: the distance, the shaft's speed and angle, what goes to

@@ -1,18 +1,18 @@
 // LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino
 // Motor speed, written by hand as Simplicial would write motor-speed.psf: a knob on A0 sets the speed, a
-// PID drives the motor through D9, and an encoder on D2 and D3 (360 pulses a turn) measures it.
+// PID drives the motor through D9, and an encoder on D2 and D3 (408 pulses a turn) measures it.
 #include "simplicial.h"
 #include "pid.h"
 
-const uint32_t PROGRAM = 0x8a6c1e2d;
+const uint32_t PROGRAM = 0x3b9d52c7;
 const float DT = 0.01f;  // one step every 10 ms
 
 // values the computer can change while it runs
-static float gain_k = 100.0f, pid_kp = 0.02f, pid_ki = 0.06f, pid_kd = 0.0f;
+static float gain_k = 16.0f, pid_kp = 0.03f, pid_ki = 0.5f, pid_kd = 0.0f;
 static float* const VALUES[] = {&gain_k, &pid_kp, &pid_ki, &pid_kd};
 static float SIGNALS[2];  // the speed asked for, and the speed
 
-static Encoder encoder(D2, D3, 360);
+static Encoder encoder(D2, D3, 408);
 static Pid pid = {100.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, false};
 
 void step(float) {
