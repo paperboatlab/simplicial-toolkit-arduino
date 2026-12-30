@@ -9,11 +9,12 @@ set -euo pipefail
 # the Uno's bootloader (GPL-2.0-or-later, from the Arduino AVR core 1.8.8), not kept here
 optiboot_url=https://raw.githubusercontent.com/arduino/ArduinoCore-avr/1.8.8/bootloaders/optiboot/optiboot_atmega328.hex
 optiboot_sha256=3fe5f1e25110ba20ca8ec7b520c1146417bcf864c80ebd960edeb16efa5b9a61
-# the motor flow as the board's report measured it with avr-gcc 15.3.0: bytes of flash and RAM, µs a step
-flash_Os=6142
-flash_O2=9528
-ram=496
-step_us=228
+# the motor flow with avr-gcc 15.3.0 and the board's library compiled, as a release has it: bytes of flash and RAM, µs a
+# step. -O2 is the program's own level; the library is built one way, so the two come out alike
+flash_Os=7586
+flash_O2=7586
+ram=504
+step_us=248
 
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
@@ -104,7 +105,8 @@ bytes() {  # <program.elf> <section>...: their sizes added up
   "$gcc/bin/avr-size" -A "$elf" | awk -v names=" $* " 'index(names, " " $1 " ") { sum += $2 } END { print sum }'
 }
 for opt in Os O2; do
-  AVR_GCC="$gcc" SIMPLICIAL="$SIMPLICIAL" OPT=-$opt sh "$repo/tools/avr-build.sh" "$work/sizes/$opt" "$repo/tests/programs/motor_speed.cpp"
+  AVR_GCC="$gcc" SIMPLICIAL="$SIMPLICIAL" LIBRARY="$work/test-build/library/libsimplicial_uno.a" OPT=-$opt \
+    sh "$repo/tools/avr-build.sh" "$work/sizes/$opt" "$repo/tests/programs/motor_speed.cpp"
 done
 ok=0
 within "flash at -Os" "$(bytes "$work/sizes/Os/program.elf" .text .data)" "$flash_Os" || ok=1
