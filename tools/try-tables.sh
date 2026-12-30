@@ -52,7 +52,7 @@ tar -xzf "$work/station/motor-rig-station.tar.gz" -C "$work"
 echo "Motor rig, built: the station opens and runs"
 
 # Together: Motor speed as it is, on the rig's station, the model behind the pins (MIL)
-if ! at_least 0.18.0 "$simplicial"; then
+if ! at_least 0.17.2 "$simplicial"; then
   echo "skipped: Motor speed on the rig. This Simplicial doesn't join a flow's pins to a station's"
   exit 0
 fi
