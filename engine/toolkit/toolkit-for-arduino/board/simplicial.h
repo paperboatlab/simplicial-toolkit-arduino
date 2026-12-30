@@ -62,6 +62,7 @@ void outputPin(uint8_t pin);  // a digital output, low until written
 void pwmPin(uint8_t pin);     // D3, D5, D6, D9, D10 or D11
 
 float analogIn(uint8_t pin);  // A0 to A5: 0 at 0 V, 1 at 5 V; takes 0.15 ms
+#define SIMPLICIAL_ANALOG_IN_US 150  // said for Simplicial, which waits as long when a model is behind the pins
 bool digitalIn(uint8_t pin);  // true when the pin is high
 void digitalOut(uint8_t pin, bool on);
 void pwmOut(uint8_t pin, float duty);  // 0 is off, 1 is full

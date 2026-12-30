@@ -41,6 +41,8 @@ why = "A Servo takes the timer that gives D9 and D10 their PWM"
 [library]
 folder = "board"
 main = "simplicial_main.cpp"
+# what touches the pins: with a model behind them, Simplicial builds its own file in their place
+pins = ["simplicial_pins.cpp", "simplicial_encoder.cpp", "simplicial_servo.cpp", "simplicial_distance.cpp"]
 # names the board's library and Arduino's own headers define: no block of a written program is given one
 reserved = [
   "analogIn", "digitalIn", "digitalOut", "pwmOut", "inputPin", "outputPin", "pwmPin", "Encoder", "Servo", "Distance",

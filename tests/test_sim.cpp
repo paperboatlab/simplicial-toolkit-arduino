@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <cstring>
 #include <numbers>
 #include <string>
 #include <vector>
@@ -559,6 +560,144 @@ void line_carries() {
         s.signals.back().values[27] == s.signals.back().values[0] + 27);
 }
 
+// The computer's side of a run with a model behind the pins, frame by frame: Simplicial's own is tried in Simplicial.
+struct Frames {
+  struct Outs {
+    std::uint32_t step = 0;
+    std::uint16_t late = 0, waited = 0;
+    std::vector<float> written, signals;
+    double ms = 0;  // when it came
+  };
+  Board& board;
+  sbp::Reader<512> reader{};
+  std::vector<std::vector<std::uint8_t>> heard{};  // frames: type and payload
+  std::vector<double> heard_ms{};
+  std::size_t taken = 0;  // of the frames, by outs()
+
+  void send(std::vector<std::uint8_t> body) {
+    std::vector<std::uint8_t> out(sbp::frame_size(static_cast<std::uint16_t>(body.size())));
+    board.write(out.data(), sbp::frame(body.data(), static_cast<std::uint16_t>(body.size()), out.data()));
+  }
+  void pins(std::uint32_t step, std::uint8_t flags, const std::vector<float>& values) {
+    std::vector<std::uint8_t> body(6 + 4 * values.size());
+    body[0] = sbp::PINS;
+    std::memcpy(&body[1], &step, 4);
+    body[5] = flags;
+    std::memcpy(&body[6], values.data(), 4 * values.size());
+    send(body);
+  }
+  void poll(double ms) {
+    std::uint8_t buf[256];
+    for (const double until = board.ms() + ms; board.ms() < until && !board.crashed();) {
+      const int n = board.read(buf, sizeof buf, milliseconds(1));
+      for (int i = 0; i < n; ++i)
+        if (const std::uint16_t size = reader.feed(buf[i]))
+          heard.emplace_back(reader.body, reader.body + size), heard_ms.push_back(board.ms());
+    }
+  }
+  // the next OUTS of a step, waited for up to 100 ms: 3 values written and 6 signals
+  bool outs(std::uint32_t step, Outs& to) {
+    for (const double until = board.ms() + 100; board.ms() < until && !board.crashed(); poll(1)) {
+      while (taken < heard.size()) {
+        const auto& body = heard[taken];
+        const double at = heard_ms[taken++];
+        if (body[0] != sbp::OUTS || body.size() != 11 + 4 * 9) continue;
+        std::memcpy(&to.step, &body[1], 4);
+        std::memcpy(&to.late, &body[5], 2);
+        std::memcpy(&to.waited, &body[9], 2);
+        to.written.resize(3), to.signals.resize(6), to.ms = at;
+        std::memcpy(to.written.data(), &body[11], 12);
+        std::memcpy(to.signals.data(), &body[23], 24);
+        if (to.step == step) return true;
+      }
+    }
+    return false;
+  }
+  std::vector<std::uint8_t> last(std::uint8_t type) const {
+    for (auto it = heard.rbegin(); it != heard.rend(); ++it)
+      if ((*it)[0] == type) return *it;
+    return {};
+  }
+};
+
+void model_behind() {
+  Board board;
+  board.load(elf("check_model"));
+  // A0 half way, the button pressed, the shaft at 1.5 rad turning at -2.5 rad/s, 0.75 m to the wall
+  const std::vector<float> values = {0.5f, 1.0f, 1.5f, -2.5f, 0.75f};
+  Frames::Outs o;
+  {
+    Frames line{board};
+    line.poll(300);
+    const auto hello = line.last(sbp::HELLO);
+    CHECK(hello.size() == 18 && (hello[14] & sbp::FLAG_PINS) && !(hello[14] & sbp::FLAG_STEPPING));
+    // no pin is set up, so what is wired to the board stays still: no output, and no pull-up
+    for (const int pin : {6, 8, 9, 10}) CHECK(!board.is_output(pin));
+    CHECK(!board.level(7));
+    double from = board.ms();
+    line.pins(0, 0, values);  // before GO each is answered at once
+    CHECK(line.outs(0, o));
+    const double probe = o.ms - from;
+    CHECK(probe < 8.0);
+    line.send({sbp::GO, 0});
+    line.poll(60);
+    CHECK(line.taken == line.heard.size());  // step 0 waits for its own values, not the ones that timed the line
+    line.pins(0, 0, values);
+    CHECK(line.outs(0, o));
+    CHECK(o.written == std::vector<float>({0.5f, 1.0f, 45.0f}));
+    CHECK(o.signals[0] == 0.5f && o.signals[1] == 1.0f && o.signals[2] == 1.5f && o.signals[3] == -2.5f &&
+          o.signals[4] == 0.75f);
+    CHECK(o.signals[5] >= 150.0f);  // a reading takes as long as a real one
+    CHECK(o.late == 0 && o.waited == 0);
+    double before = o.ms;
+    for (std::uint32_t k = 1; k <= 10; ++k) {
+      line.pins(k, 0, values);
+      CHECK(line.outs(k, o));
+      if (k > 1) CHECK_NEAR(o.ms - before, 20.0, 1.0);  // on the board's clock
+      CHECK(o.late == 0 && o.waited == 0);
+      before = o.ms;
+    }
+    from = board.ms();
+    line.pins(10, 0, values);  // its answer was lost
+    CHECK(line.outs(10, o));
+    CHECK(o.ms - from < 8.0);
+    line.poll(100);  // a computer that is late: the step waits for it, and is no late step of the board's
+    CHECK(line.taken == line.heard.size());
+    from = board.ms();
+    line.pins(11, 0, values);
+    CHECK(line.outs(11, o));
+    CHECK(o.ms - from < 8.0 && o.late == 0 && o.waited == 1);
+    before = o.ms;
+    line.pins(12, 0, values);
+    CHECK(line.outs(12, o));
+    CHECK_NEAR(o.ms - before, 20.0, 1.0);
+    line.poll(700);  // one that is silent longer: no pin is set up, so there is nothing to switch off
+    CHECK(line.last(sbp::STOPPED).empty());
+    std::printf("a step and back before GO: %.1f ms\n", probe);
+  }
+  // a step the board has no clock for runs as its values come
+  board.reset();
+  Frames line{board};
+  line.poll(150);
+  line.pins(0, sbp::PINS_CLOCKLESS, values);
+  CHECK(line.outs(0, o));
+  line.send({sbp::GO, 0});
+  line.poll(5);
+  line.taken = line.heard.size();
+  for (std::uint32_t k = 0; k <= 5; ++k) {
+    const double from = board.ms();
+    line.pins(k, sbp::PINS_CLOCKLESS, values);
+    CHECK(line.outs(k, o));
+    CHECK(o.ms - from < 8.0 && o.late == 0);
+    if (k == 2) line.poll(700);
+  }
+  CHECK(line.last(sbp::STOPPED).empty());
+  line.send({sbp::STOP});
+  line.poll(20);
+  const auto stopped = line.last(sbp::STOPPED);
+  CHECK(stopped.size() == 6 && stopped[1] == sbp::BY_COMPUTER);
+}
+
 // The whole way a program gets onto a board: avrdude, over a pseudo terminal, to the bootloader, which starts it.
 void upload(const std::string& avrdude, const std::string& optiboot) {
   Board board;
@@ -637,7 +776,7 @@ int main(int argc, char** argv) {
         {"restarts", restarts},     {"noise", noise},           {"alone", alone},
         {"input blocks", input_blocks}, {"PWM", pwm_block},     {"servo", servo_block},
         {"from outside", outside},  {"motor flow", motor_flow}, {"step time", flow_step},
-        {"line", line_carries}});
+        {"line", line_carries}, {"model behind the pins", model_behind}});
   }
   std::printf("%d failed\n", failures);
   return failures != 0;
