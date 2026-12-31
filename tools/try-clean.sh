@@ -6,6 +6,7 @@
 # BUILD: this repository's CMake build with -DSIMAVR: its test_sim is the emulated Uno.
 # OPTIBOOT: the Uno's bootloader (ArduinoCore-avr, bootloaders/optiboot/optiboot_atmega328.hex).
 # SIMPLICIAL: a Simplicial checkout, for the header of the line to the board.
+# GH_TOKEN, where it is set, goes into the containers: an install by name asks GitHub, which soon refuses without one.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 packages="$(cd "$1" && pwd)"
@@ -37,7 +38,7 @@ for system in "registry.fedoraproject.org/fedora:latest|$dnf" "docker.io/library
     continue
   fi
   work="$out/$(basename "$image" | tr : -)"
-  podman exec "$name" "$root/tools/try-install.sh" "$packages" "$work" "$simplicial" || failed=1
+  podman exec -e GH_TOKEN "$name" "$root/tools/try-install.sh" "$packages" "$work" "$simplicial" || failed=1
 
   # test_sim starts this as avrdude: the container's avrdude, on the same pseudo terminal
   mkdir -p "$work/send/bin"
