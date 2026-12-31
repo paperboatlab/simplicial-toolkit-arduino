@@ -25,12 +25,8 @@ description = "The Uno's own light blinks as fast as a slider says. It needs no 
 app         = "simplicial"
 source      = { path = "examples/blink" }
 
-[[addon]]
-kind        = "example"
-name        = "motor-speed"
-description = "A knob sets the speed of a motor: a PID drives it and an encoder measures it"
-app         = "simplicial"
-source      = { path = "examples/motor-speed" }
+# The example motor-speed isn't listed here: it holds the motor rig as a built station, which each release makes
+# (tools/rig-station.sh), so the index's entry names that file.
 
 [[addon]]
 kind        = "example"

@@ -49,9 +49,11 @@ if [ -f "$(echo "$packages"/arduino-*.pbpkg)" ]; then
   tar -xzf "$archive" -C "$work/simplicial" --strip-components=1
   check "Simplicial installs" paperboat app install simplicial --from "$work/simplicial"
   check "the package arduino installs" paperboat package install --from "$packages"/arduino-*.pbpkg
+  flows="blink"  # Motor speed holds a station that a release makes: a package file of a commit hasn't it
 else
   check "Simplicial installs" paperboat app install simplicial
   check "the package arduino installs, by name" paperboat package install arduino
+  flows="blink motor-speed"
 fi
 
 toolkit="$PAPERBOAT_HOME/toolkits/arduino"
@@ -62,10 +64,13 @@ check "the board's file and compiled library are there" \
   test -f "$toolkit/targets/uno-r3.toml" -a -f "$toolkit/board/simplicial.h" -a -f "$toolkit/board/libsimplicial_uno.a"
 check "the library for the Arduino app is there" \
   test -f "$toolkit/board/simplicial_arduino.h" -a -f "$(echo "$toolkit"/board/*.zip)"
-for name in blink motor-speed; do
+for name in $flows; do
   check "the example $name is there, and listed" sh -c \
     'test -f "$1/$2/$2.psf" && paperboat example list --package arduino | grep -q "^arduino/$2 "' sh "$examples" "$name"
 done
+case "$flows" in
+  *motor-speed*) check "Motor speed has the rig's station beside it" test -f "$examples/motor-speed/motor-rig.pst" ;;
+esac
 check "the example motor-rig is there, and listed" sh -c \
   'test -f "$1/motor-rig/MotorRig.mo" && paperboat example list --package arduino | grep -q "^arduino/motor-rig "' sh "$examples"
 check "the installed compiler runs" "$avr/bin/avr-g++" --version

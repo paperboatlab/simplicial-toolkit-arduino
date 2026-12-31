@@ -41,7 +41,7 @@ if(NOT AVR_GCC OR NOT SIMAVR)
 endif()
 
 file(GLOB board_sources CONFIGURE_DEPENDS ${BOARD}/* ${CMAKE_CURRENT_SOURCE_DIR}/tests/programs/*.h
-     ${CMAKE_CURRENT_SOURCE_DIR}/examples/motor-speed/*)
+     ${CMAKE_CURRENT_SOURCE_DIR}/tests/programs/*.ino)
 set(library ${LIBRARY})
 if(NOT library)
   set(library ${CMAKE_CURRENT_BINARY_DIR}/library/libsimplicial_uno.a)

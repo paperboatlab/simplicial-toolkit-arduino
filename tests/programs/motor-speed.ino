@@ -1,5 +1,5 @@
 // LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino
-// Motor speed, written by hand as Simplicial would write motor-speed.psf: a knob on A0 sets the speed, a
+// Motor speed, written by hand as Simplicial writes the example's flow for the real pins: a knob on A0 sets the speed, a
 // PID drives the motor through D9, and an encoder on D2 and D3 (408 pulses a turn) measures it.
 #include "simplicial.h"
 #include "pid.h"

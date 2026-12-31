@@ -1,5 +1,6 @@
-# The motor rig as a built station (tools/rig-station.sh), made for each release from the model in examples/motor-rig
-# and attached to it. The job says what the index's entry of the release then lists, with the file's SHA-256.
+# The example Motor speed with the motor rig as a built station (tools/rig-station.sh), made for each release from the
+# model in examples/motor-rig and attached to it. The job says what the index's entry of the release then lists, with the
+# file's SHA-256.
 name: station
 
 on:
@@ -16,7 +17,7 @@ permissions:
 
 jobs:
   station:
-    name: The motor rig as a station
+    name: Motor speed, on the motor rig as a station
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -43,7 +44,7 @@ jobs:
         run: tools/rig-station.sh "$RUNNER_TEMP/station"
       - name: On the release
         run: |
-          file="$RUNNER_TEMP/station/motor-rig-station.tar.gz"
+          file="$RUNNER_TEMP/station/motor-speed.tar.gz"
           gh release upload "$TAG" "$file" # never over one that is there: the index names it by its SHA-256
           cat >>"$GITHUB_STEP_SUMMARY" <<EOF
           The index's entry of this release lists:
@@ -51,9 +52,9 @@ jobs:
           \`\`\`toml
           [[addon]]
           kind        = "example"
-          name        = "motor-rig-station"
-          description = "The motor rig, ready to try a flow on. It needs no OpenModelica"
+          name        = "motor-speed"
+          description = $(sed -n 's/^description *= *//p' examples/motor-speed/example.toml)
           app         = "simplicial"
-          source      = { url = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/motor-rig-station.tar.gz", sha256 = "$(sha256sum "$file" | cut -d' ' -f1)" }
+          source      = { url = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/motor-speed.tar.gz", sha256 = "$(sha256sum "$file" | cut -d' ' -f1)" }
           \`\`\`
           EOF

@@ -4,7 +4,7 @@
 
 #define setup sketch_setup
 #define loop sketch_loop
-#include "../../examples/motor-speed/motor-speed.ino"
+#include "motor-speed.ino"
 #undef setup
 #undef loop
 

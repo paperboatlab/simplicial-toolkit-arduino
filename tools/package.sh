@@ -3,7 +3,7 @@
 # folder, ignored build folders too). OUT gets arduino-<version>.tar.gz, the archive the index entry names,
 # and, where Paperboat is, the package's file arduino-<version>.pbpkg. Both hold the board's file, the
 # headers a written program includes, main(), the library compiled (also as the ZIP the Arduino app installs), the
-# examples and the licence: no source of the library. The same commit makes the same archive.
+# examples blink and motor-rig and the licence: no source of the library. The same commit makes the same archive.
 #   PAPERBOAT=<the paperboat to pack with, `paperboat` without it>  AVR_GCC=<the compiler, compiler.sh's without it>
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,6 +18,7 @@ name="arduino-$version"
 # what goes out
 mkdir "$tree/$name" "$tree/build"
 git -C "$root" archive HEAD paperboat-package.toml LICENSE README.md engine examples | tar -x -C "$tree/$name"
+rm -r "$tree/$name/examples/motor-speed"  # it goes out by itself, with its station (rig-station.sh)
 
 # the library, compiled from this commit's sources with the line to the board as the oldest Simplicial the package takes
 # has it

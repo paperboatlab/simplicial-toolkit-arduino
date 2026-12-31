@@ -1,5 +1,6 @@
 #!/bin/sh
-# try-tables.sh WORK: the examples as a person has them. Each alone, with its one app, then together.
+# try-tables.sh WORK: the examples as a person has them: Blink, and Motor speed on the motor rig's station, which
+# Articula makes from the model. Then Motor speed's program on an emulated Uno.
 # .github/workflows/examples.yml runs it on a clean computer with Paperboat.
 # WORK is a new folder for all this makes, Paperboat's own folders too. An app that is there already is used.
 # No board is opened: every run here is on this computer, the last on an emulated Uno. The package is built from
@@ -25,33 +26,33 @@ run() { timeout 600 "$simplicial" open "$1" --run >"$2" 2>&1 || { cat "$2"; exit
 sh "$root/tools/package.sh" "$work/package"
 paperboat package install --from "$work"/package/arduino-*.pbpkg
 
-# Alone, with Simplicial
+# Alone, with Simplicial: Blink, and Motor speed's flow with the motor that it has of its own, without a station
 tables run-for "$root/examples/blink/blink.psf" "$work/blink.psf" 5
 run "$work/blink.psf" "$work/blink.log"
 tables blink "$work/blink.log"
 tables run-for "$root/examples/motor-speed/motor-speed.psf" "$work/motor-speed.psf" 3
 run "$work/motor-speed.psf" "$work/motor-speed.log"
-tables motor "$work/motor-speed.log" "Motor speed alone, simulated"
+tables motor "$work/motor-speed.log" "Motor speed's flow with its own motor, simulated"
 
-# The motor rig: Articula makes it a station, which opens in Simplicial without Articula
+# Motor speed: Articula makes the rig a station, which opens in Simplicial without Articula
 [ -x "$articula" ] || paperboat app install articula
 paperboat runtime pull omc
 paperboat package install modelica-standard-library
 ARTICULA="$articula" sh "$root/tools/rig-station.sh" "$work/station" >"$work/station.log" 2>&1 || { cat "$work/station.log"; exit 1; }
-tar -xzf "$work/station/motor-rig-station.tar.gz" -C "$work"
-echo "Motor rig, built: the station opens and runs"
+tar -xzf "$work/station/motor-speed.tar.gz" -C "$work"
+echo "Motor speed, built: its station checks"
 
-# Together: Motor speed as it is, on the rig's station, the model behind the pins (MIL)
-tables run-for "$work/motor-rig-station/motor-speed.psf" "$work/motor-rig-station/mil.psf" 3
-run "$work/motor-rig-station/mil.psf" "$work/mil.log"
-tables motor "$work/mil.log" "Motor speed on the rig, the model behind the pins (MIL)" motor-rig
+# As the example is, on this computer, the rig's model behind the pins (MIL)
+tables run-for "$work/motor-speed/motor-speed.psf" "$work/motor-speed/mil.psf" 3
+run "$work/motor-speed/mil.psf" "$work/mil.log"
+tables motor "$work/mil.log" "Motor speed, the rig's model behind the pins (MIL)" motor-rig
 
 # The same flow and station, the program on an emulated Uno and the rig behind its pins (SIL)
 port="$(tables free-port)"
-"$simplicial" run "$work/motor-rig-station/motor-rig.pst" --port "$port" >"$work/station-sil.log" 2>&1 &
+"$simplicial" run "$work/motor-speed/motor-rig.pst" --port "$port" >"$work/station-sil.log" 2>&1 &
 station=$!
-tables emulated "$work/motor-rig-station/mil.psf" "$port" >"$work/sil.log" ||
+tables emulated "$work/motor-speed/mil.psf" "$port" >"$work/sil.log" ||
   { cat "$work/station-sil.log" "$work/sil.log"; exit 1; }
 kill "$station"
 station=""
-tables motor "$work/sil.log" "Motor speed on the rig, its program on an emulated Uno (SIL)" motor-rig
+tables motor "$work/sil.log" "Motor speed, its program on an emulated Uno (SIL)" motor-rig
