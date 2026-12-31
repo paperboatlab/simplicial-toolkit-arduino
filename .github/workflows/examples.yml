@@ -31,4 +31,6 @@ jobs:
           gh release download -R paperboatlab/paperboat -p 'paperboat-cli_*.deb' -D "$RUNNER_TEMP"
           sudo apt-get update && sudo apt-get install -y --no-install-recommends podman "$RUNNER_TEMP"/paperboat-cli_*.deb
       - name: The two tables
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: tools/try-tables.sh "$RUNNER_TEMP/tables"

@@ -134,6 +134,8 @@ jobs:
             https://raw.githubusercontent.com/arduino/ArduinoCore-avr/1.8.6/bootloaders/optiboot/optiboot_atmega328.hex
           echo "3fe5f1e25110ba20ca8ec7b520c1146417bcf864c80ebd960edeb16efa5b9a61  $RUNNER_TEMP/optiboot.hex" | sha256sum -c
       - name: Install on Fedora, Ubuntu and Debian with nothing to build with
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: tools/try-clean.sh "$RUNNER_TEMP/packages" build "$RUNNER_TEMP/optiboot.hex" simplicial
 
   # A release's tag: the files the jobs above have tried, built the same way again, go to its release
