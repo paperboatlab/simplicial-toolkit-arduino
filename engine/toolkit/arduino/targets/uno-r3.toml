@@ -24,7 +24,7 @@ run_max = 0.5  # a run switches the outputs off after this long without the comp
 
 [pins]
 analog = ["A0", "A1", "A2", "A3", "A4", "A5"]
-digital = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13"]
+digital = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "A0", "A1", "A2", "A3", "A4", "A5"]
 pwm = ["D3", "D5", "D6", "D9", "D10", "D11"]
 interrupt = ["D2", "D3"]  # where an encoder's A can be
 

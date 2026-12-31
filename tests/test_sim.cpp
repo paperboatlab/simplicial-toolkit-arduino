@@ -308,9 +308,10 @@ void servo_block() {
   CHECK(all_low(s.board, {6, 9}, 100));  // five of a servo's periods
 }
 
-// Quadrature on pins 2 and 3 as a turning encoder gives it, one change every `cycles`, while it is told to
+// Quadrature on pin 2 and pin `b` as a turning encoder gives it, one change every `cycles`, while it is told to
 struct Quadrature {
   Board& board;
+  int b = 3;
   std::int64_t count = 0;  // of changes, four a pulse
   int to_do = 0, direction = 1;
   std::uint64_t cycles = 0;
@@ -318,7 +319,7 @@ struct Quadrature {
     count += direction;
     const int phase = static_cast<int>(((count % 4) + 4) % 4);  // 00, 10, 11, 01: A leads going up
     board.drive(2, phase == 1 || phase == 2);
-    board.drive(3, phase == 2 || phase == 3);
+    board.drive(b, phase == 2 || phase == 3);
   }
   void next() {
     if (to_do <= 0) return;
@@ -412,13 +413,14 @@ struct Motor {
   int counts;        // changes of the encoder's two signals in a turn
   double knob;       // volts at A0
   double asked;      // rad/s, which the knob then asks for
+  int b = 3;         // the pin of the encoder's B
 };
 
 // the motor speed flow, closed around `motor`
 // `program` gives the speed asked for as its first signal and the measured one as its second
 void motor_closed(const std::string& program, const Motor& motor) {
   Session s(program);
-  Quadrature encoder{s.board};
+  Quadrature encoder{s.board, motor.b};
   s.board.volts(0, motor.knob);  // where there is one
   double speed = 0, angle = 0, high_at_last = 0;
   double outside = 0;  // ms: the last time the shaft was more than 2 % from what was asked
@@ -480,29 +482,30 @@ void motor_closed(const std::string& program, const Motor& motor) {
 
 // the example's own motor, Pololu's #4884, with its knob at 10 rad/s; and the motor of Simplicial's written program
 void motor_flow() { motor_closed("motor_speed", {17.92, 0.057, 408 * 4, 3.125, 10.0}); }
-void written_motor() { motor_closed("written_motor", {100.0, 0.36, 360 * 4, 2.5, 50.0}); }
+void written_motor() { motor_closed("written_motor", {100.0, 0.36, 360 * 4, 2.5, 50.0, 16}); }
 
 // A program Simplicial wrote from the pin blocks (their code_test.cpp): what only a board shows, that the pins are set up
 // and each block's call does on them what it says. Its signals: the distance, the shaft's speed and angle, what goes to
-// the dimmed light, to the lamp and to the servo.
+// the dimmed light, to the lamp and to the servo. The distance sensor, the servo and the encoder's B are on A2 to A5,
+// pins 16 to 19, as digital pins.
 void written_pins() {
   Session s("written_pins");
   double metres = 0.5;
-  s.board.on_change(12, [&](bool high) {
+  s.board.on_change(17, [&](bool high) {
     if (high) return;
     s.board.after(450 * 16, [&] {
-      s.board.drive(4, true);
-      s.board.after(static_cast<std::uint64_t>(metres / 0.0001715 * 16.0), [&] { s.board.drive(4, false); });
+      s.board.drive(18, true);
+      s.board.after(static_cast<std::uint64_t>(metres / 0.0001715 * 16.0), [&] { s.board.drive(18, false); });
     });
   });
   s.poll(20);
-  for (const int pin : {6, 8, 10, 12}) CHECK(s.board.is_output(pin));
-  for (const int pin : {2, 3, 4, 7}) CHECK(!s.board.is_output(pin));
+  for (const int pin : {6, 8, 17, 19}) CHECK(s.board.is_output(pin));
+  for (const int pin : {2, 7, 16, 18}) CHECK(!s.board.is_output(pin));
   CHECK(s.board.level(7));  // the pull-up
   s.board.drive(2, false);
-  s.board.drive(3, false);
+  s.board.drive(16, false);
   s.board.volts(0, 2.5);
-  s.board.volts(5, 2.5);
+  s.board.volts(1, 2.5);
   s.link.go(1);
   s.poll(200);
   CHECK(!s.signals.empty());
@@ -514,7 +517,7 @@ void written_pins() {
   const Wave light = wave(s.board, 6, 40);
   CHECK_NEAR(light.duty, 0.5, 0.005);
   s.poll(20);
-  const Wave servo = wave(s.board, 10, 100);
+  const Wave servo = wave(s.board, 19, 100);
   CHECK_NEAR(servo.width, 1472.0, 6.0);
   CHECK_NEAR(servo.period, 20000.0, 2.0);
   s.poll(20);
@@ -523,7 +526,7 @@ void written_pins() {
   CHECK(s.signals.back().values[4] == 1 && s.board.level(8));
   const double pi = std::numbers::pi;
   const double start = s.signals.back().values[2];
-  Quadrature encoder{s.board};
+  Quadrature encoder{s.board, 16};
   encoder.turn(1440, 16'000'000 / 14400);  // a turn in a tenth of a second
   s.poll(60);
   CHECK_NEAR(s.signals.back().values[1], 20 * pi, 0.03 * 20 * pi);
