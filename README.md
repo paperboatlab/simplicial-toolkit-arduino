@@ -32,6 +32,7 @@ for each turn of the shaft. To open an example, press Ctrl K (⌘ K on a Mac), t
 | | | With a motor: wire the driver's input to D9, the encoder to D2 and D3 and a knob to A0, choose **Arduino Uno R3** and press **Run** | The knob sets the speed, up to 16 rad/s |
 | **Motor rig** | [Articula](https://github.com/paperboatlab/articula) 0.15.0 or newer | In the **Simulate** panel, set pin D9 to 0.6 and press **Simulate** | The shaft turns at 10.8 rad/s, which D2 reads |
 | **Motor rig station** | Simplicial | Set **Runs on** to **This computer** and press **Run** | The example opens Motor speed on the rig's motor, which holds 10 rad/s. The run says that D2 comes from the station |
+| | Simplicial 0.19.0 or newer | Set **Runs on** to **Emulated Uno R3** and press **Run** | The flow's program runs on an emulated Uno, with no board, and holds the rig's motor at 10 rad/s |
 
 A release has the Motor rig station; it needs neither Articula nor OpenModelica. `tools/try-tables.sh` goes through
 this with the released apps, and the tests try Motor speed on an emulated Uno with a modelled motor.

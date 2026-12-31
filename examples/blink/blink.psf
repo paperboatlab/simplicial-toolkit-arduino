@@ -3,7 +3,7 @@
   "station": { "name": "scratchpad" },
   "flow": {
     "nodes": [
-      { "id": "note", "type": "comment", "pos": [0, -140], "commented": true, "comment_mode": "out", "params": { "text": "Plug in the Uno and press Run: its light L blinks. Move the slider on the Board to change how fast. No Uno? Set Runs on to This computer and watch the lamp there." } },
+      { "id": "note", "type": "comment", "pos": [0, -140], "commented": true, "comment_mode": "out", "params": { "text": "Plug in the Uno and press Run: its light L blinks. Move the slider on the Board to change how fast. No Uno? Set Runs on to This computer, or with Simplicial 0.19.0 or newer to Emulated Uno R3, and watch the lamp there." } },
       { "id": "speed", "type": "slider", "pos": [0, 80], "params": { "from": 0.5, "to": 5, "step": "0.5", "initial": 1, "unit": "Hz" } },
       { "id": "rate", "type": "gauge", "pos": [220, -20], "params": { "from": 0, "to": 5 } },
       { "id": "turns", "type": "integrator", "pos": [220, 80] },
