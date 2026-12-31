@@ -49,11 +49,11 @@ if [ -f "$(echo "$packages"/arduino-*.pbpkg)" ]; then
   tar -xzf "$archive" -C "$work/simplicial" --strip-components=1
   check "Simplicial installs" paperboat app install simplicial --from "$work/simplicial"
   check "the package arduino installs" paperboat package install --from "$packages"/arduino-*.pbpkg
-  flows="blink"  # Motor speed holds a station that a release makes: a package file of a commit hasn't it
+  flows="blink"  # Motor current holds a station that a release makes: a package file of a commit hasn't it
 else
   check "Simplicial installs" paperboat app install simplicial
   check "the package arduino installs, by name" paperboat package install arduino
-  flows="blink motor-speed"
+  flows="blink motor-current"
 fi
 
 toolkit="$PAPERBOAT_HOME/toolkits/arduino"
@@ -69,7 +69,7 @@ for name in $flows; do
     'test -f "$1/$2/$2.psf" && paperboat example list --package arduino | grep -q "^arduino/$2 "' sh "$examples" "$name"
 done
 case "$flows" in
-  *motor-speed*) check "Motor speed has the rig's station beside it" test -f "$examples/motor-speed/motor-rig.pst" ;;
+  *motor-current*) check "Motor current has the rig's station beside it" test -f "$examples/motor-current/motor-rig.pst" ;;
 esac
 check "the example motor-rig is there, and listed" sh -c \
   'test -f "$1/motor-rig/MotorRig.mo" && paperboat example list --package arduino | grep -q "^arduino/motor-rig "' sh "$examples"

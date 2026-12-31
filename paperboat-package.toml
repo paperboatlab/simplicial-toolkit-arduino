@@ -25,7 +25,7 @@ description = "The Uno's own light blinks as fast as a slider says. It needs no 
 app         = "simplicial"
 source      = { path = "examples/blink" }
 
-# The example motor-speed isn't listed here: it holds the motor rig as a built station, which each release makes
+# The example motor-current isn't listed here: it holds the motor rig as a built station, which each release makes
 # (tools/rig-station.sh), so the index's entry names that file.
 
 [[addon]]

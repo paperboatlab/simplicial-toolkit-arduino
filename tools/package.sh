@@ -18,7 +18,7 @@ name="arduino-$version"
 # what goes out
 mkdir "$tree/$name" "$tree/build"
 git -C "$root" archive HEAD paperboat-package.toml LICENSE README.md engine examples | tar -x -C "$tree/$name"
-rm -r "$tree/$name/examples/motor-speed"  # it goes out by itself, with its station (rig-station.sh)
+rm -r "$tree/$name/examples/motor-current"  # it goes out by itself, with its station (rig-station.sh)
 
 # the library, compiled from this commit's sources with the line to the board as the oldest Simplicial the package takes
 # has it

@@ -28,12 +28,12 @@ for each turn of the shaft. To open an example, press Ctrl K (⌘ K on a Mac), t
 | Example | In | Do this | What happens |
 | --- | --- | --- | --- |
 | **Blink** | Simplicial | Set **Runs on** to **This computer** and press **Run**. With the Uno: plug it in, choose **Arduino Uno R3** and press **Run** | The light blinks as fast as the slider says |
-| **Motor speed** | Simplicial | Set **Runs on** to **This computer** and press **Run** | The PID holds the simulated motor at 10 rad/s. The run says that D2 comes from the station |
-| | Simplicial 0.19.0 or newer | Set **Runs on** to **Emulated Uno R3** and press **Run** | The flow's program runs on an emulated Uno, with no board, and holds the same motor at 10 rad/s |
-| | | With a motor: wire the driver's input to D9, the encoder to D2 and D3 and a knob to A0, set **Runs on** to **Arduino Uno R3** and **Behind the pins** to **Real pins**, and press **Run** | The knob sets the speed, up to 16 rad/s |
+| **Motor current** | Simplicial | Set **Runs on** to **This computer** and press **Run** | A PI holds the current of the simulated motor |
+| | Simplicial 0.19.0 or newer | Set **Runs on** to **Emulated Uno R3** and press **Run** | The flow's program runs on an emulated Uno, with no board, on the same simulated motor |
+| | | With a motor: wire it as the rig is, set **Runs on** to **Arduino Uno R3** and **Behind the pins** to **Real pins**, and press **Run** | The knob sets the current |
 | **Motor rig** | [Articula](https://github.com/paperboatlab/articula) 0.15.0 or newer | In the **Simulate** panel, set pin D9 to 0.6 and press **Simulate** | The shaft turns at 10.8 rad/s, which D2 reads |
 
-Motor speed comes with the rig as a built station, its simulated motor, so it needs neither Articula nor OpenModelica.
+Motor current comes with the rig as a built station, its simulated motor, so it needs neither Articula nor OpenModelica.
 `tools/try-tables.sh` goes through this with the released apps, and the tests try its program on an emulated Uno with a
 modelled motor.
 
