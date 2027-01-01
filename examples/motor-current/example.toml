@@ -4,7 +4,7 @@
 kind        = "simplicial"
 app         = "simplicial"
 name        = "Motor current"
-description = "A PI holds the current of a motor. Try it on the simulated motor, then on an emulated Uno (Simplicial 0.19.0 or newer) or a real one"
+description = "A PI holds the current of a motor as a knob asks. Try it on the simulated motor, then on an emulated Uno or a real one"
 
 [[check]]
 pending = "a station runs until it is stopped, so a run without a window never ends"

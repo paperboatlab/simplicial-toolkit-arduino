@@ -3,7 +3,7 @@
 kind        = "modelica"
 app         = "articula"
 name        = "Motor rig"
-description = "A geared motor with an encoder, wired to the Uno, to try a controller on before the real one"
+description = "A small motor with a propeller and its current sensor, wired to the Uno, to try a controller on before the real one"
 
 [[check]]
 pending = "Articula makes the Uno's part from the board's file: OpenModelica alone doesn't have it"

@@ -8,12 +8,12 @@ alias       = ["uno", "microcontroller", "board", "hardware", "toolkit-for-ardui
 license     = "PolyForm-Noncommercial-1.0.0 AND LicenseRef-Paperboat-Simplicial-Toolkit-for-Arduino"
 publisher   = "paperboatlab"
 repo        = "https://github.com/paperboatlab/simplicial-toolkit-arduino"
-paperboat   = ">=0.20.0"
+paperboat   = ">=0.21.1"
 
 [[addon]]
 kind     = "toolkit"
 name     = "arduino"
-host     = ">=0.18.0"
+host     = ">=0.19.1"
 description = "The Arduino Uno for Simplicial: its pins and the C++ that a written program calls."
 alias    = ["pins", "uno", "hardware", "gpio", "sensors", "motor"]
 source   = { path = "engine/toolkit/arduino" }
@@ -31,7 +31,7 @@ source      = { path = "examples/blink" }
 [[addon]]
 kind        = "example"
 name        = "motor-rig"
-description = "A geared motor with an encoder on the Uno's pins, as a model in Articula 0.15.0 or newer"
+description = "A motor with a propeller and its current sensor on the Uno's pins, as a model in Articula 0.16.0 or newer"
 app         = "articula"
 source      = { path = "examples/motor-rig" }
 

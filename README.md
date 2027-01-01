@@ -12,7 +12,7 @@ Arduino® is a trademark of Arduino S.r.l.
 
 ## Use it
 
-You need Paperboat 0.20.0 or newer and Simplicial 0.18.0 or newer, on Linux (x86_64, glibc 2.38 or newer, as Fedora,
+You need Paperboat 0.21.1 or newer and Simplicial 0.19.1 or newer, on Linux (x86_64, glibc 2.38 or newer, as Fedora,
 Ubuntu 24.04 and Debian 13 have) or on a Mac with Apple silicon (macOS 14 or newer), and for a real board an Arduino Uno
 R3. The compiler and the program that sends come with the package: you install nothing else.
 
@@ -21,21 +21,21 @@ paperboat app install simplicial
 paperboat package install arduino
 ```
 
-Each example works with its one app and nothing plugged in. The two of the motor are one motor: Pololu's 12 V
-gearmotor #4884 with its 34:1 gear. A motor driver on D9 drives it and its encoder is on D2 and D3, with 408 pulses
-for each turn of the shaft. To open an example, press Ctrl K (⌘ K on a Mac), type its name and press Enter.
+Each example works with its one app and nothing plugged in. The two of the motor are one rig: a small 12 V motor with a
+propeller, an H-bridge on D9 and D10, a current sensor on A1 (2.5 V at no current, 0.5 V more for each 0.1 A, then
+1 kΩ and 10 µF) and a 10 kΩ potentiometer on A0. To open an example, press Ctrl K (⌘ K on a Mac), type its name and
+press Enter.
 
 | Example | In | Do this | What happens |
 | --- | --- | --- | --- |
 | **Blink** | Simplicial | Set **Runs on** to **This computer** and press **Run**. With the Uno: plug it in, choose **Arduino Uno R3** and press **Run** | The light blinks as fast as the slider says |
-| **Motor current** | Simplicial | Set **Runs on** to **This computer** and press **Run** | A PI holds the current of the simulated motor |
-| | Simplicial 0.19.0 or newer | Set **Runs on** to **Emulated Uno R3** and press **Run** | The flow's program runs on an emulated Uno, with no board, on the same simulated motor |
+| **Motor current** | Simplicial 0.19.1 and Paperboat 0.21.1 or newer | Press **Run**, then turn the knob and move the slider on the Board | A PI holds the current that the knob asks for, 0.2 A as it opens, while the slider loads the propeller |
+| | | Set **Runs on** to **Emulated Uno R3** and press **Run** | The flow's program runs on an emulated Uno, with no board, on the same simulated motor |
 | | | With a motor: wire it as the rig is, set **Runs on** to **Arduino Uno R3** and **Behind the pins** to **Real pins**, and press **Run** | The knob sets the current |
-| **Motor rig** | [Articula](https://github.com/paperboatlab/articula) 0.15.0 or newer | In the **Simulate** panel, set pin D9 to 0.6 and press **Simulate** | The shaft turns at 10.8 rad/s, which D2 reads |
+| **Motor rig** | [Articula](https://github.com/paperboatlab/articula) 0.16.0 or newer | In the **Simulate** panel, set pin D9 to 1 and press **Simulate** | The propeller spins up to 385 rad/s at 0.73 A, and A1 reads 1 |
 
 Motor current comes with the rig as a built station, its simulated motor, so it needs neither Articula nor OpenModelica.
-`tools/try-tables.sh` goes through this with the released apps, and the tests try its program on an emulated Uno with a
-modelled motor.
+`tools/try-tables.sh` goes through this with the released apps.
 
 For a flow of your own, choose **Arduino Uno R3** at **Run settings › Target › Runs on**, and press **Run** or
 **Upload**. Run keeps the computer following the board; Upload leaves the program on it.

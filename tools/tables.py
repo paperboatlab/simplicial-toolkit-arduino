@@ -2,15 +2,14 @@
 """What tools/try-tables.sh does with the examples' flows and their runs. It needs Python's standard library alone.
 
 tables.py run-for IN.psf OUT.psf SECONDS             the flow as it is, as a run that ends
-tables.py on-station IN.psf OUT.psf NAME PATH        the flow as it is, on another station
 tables.py free-port                                  a port of this computer that nothing is on
 tables.py emulated FLOW.psf PORT                     the flow run on an emulated Uno by the station on PORT: a run has
                                                      no command for that, so the station is told as its page tells it.
                                                      It prints the run's messages, as a run's log has them
 tables.py blink RUN.log                              Blink's run: the light as fast as the slider says
-tables.py motor RUN.log ROW [STATION]                Motor speed's run: its speed at the end and the time to settle
+tables.py motor RUN.log ROW                          Motor current's run: the current it holds and the time to settle
 
-RUN.log is what `simplicial open FLOW.psf --run` prints. STATION is given where a station takes the small motor's place.
+RUN.log is what `simplicial open FLOW.psf --run` prints.
 """
 
 import base64
@@ -21,8 +20,9 @@ import struct
 import sys
 import time
 
-# Motor speed's knob asks for this, in every way the flow runs, and settles within this long (2 % of the speed)
-ASKED, SETTLED_WITHIN = 10.0, 0.6
+# Motor current's knob starts at 189 of 270 degrees: 0.7 on A0, which asks for 0.2 A (A1 reads 0.5 and the current in
+# amperes). A1 follows A0 within this long (0.01 of the pin's range)
+ASKED, SETTLED_WITHIN = 0.7, 0.5
 
 
 def flow(source, target, change):
@@ -155,27 +155,27 @@ def blink(path):
     print(f"Blink: the light goes on once a second ({len(on)} times)")
 
 
-def motor(path, row, station=None):
+def motor(path, row):
     signals, status, warned = read(path)
     if status != "done":
         fail(f"the run ended {status}: {warned}")
-    asked, speed = signals.get(("plot", "a")), signals.get(("plot", "b"))
-    if not asked or not speed:
-        fail("the run has no speed to read")
-    taken = "D2 comes from the station, not from shaft's input"
-    if station and taken not in warned:
-        fail(f"the small motor wasn't replaced by {station}'s: {warned}")
+    asked, measured = signals.get(("pins", "a")), signals.get(("pins", "b"))
+    current = signals.get(("motor", "a"))
+    if not asked or not measured or not current:
+        fail("the run has no current to read")
     target = asked[-1][1]
-    if abs(target - ASKED) > 0.01:
-        fail(f"the knob asks for {target} rad/s, not {ASKED}")
-    outside = [t for t, v in speed if abs(v - target) > 0.02 * target]
-    settled = next((t for t, _ in speed if not outside or t > outside[-1]), None)
-    last = [v for t, v in speed if t > speed[-1][0] - 0.5]
-    end = sum(last) / len(last)
-    print(f"{row}: {end:.2f} rad/s at the end (asked {target:.2f}), at most {max(v for _, v in speed):.2f}, "
-          f"settled within 2 % after {'never' if settled is None else f'{settled:.2f} s'}")
-    if abs(end - target) > 0.2 or settled is None or settled > SETTLED_WITHIN:
-        fail(f"{row} doesn't hold {target} rad/s within {SETTLED_WITHIN} s")
+    if abs(target - ASKED) > 0.005:
+        fail(f"the knob puts {target:.3f} on A0, not {ASKED}")
+    outside = [t for t, v in measured if abs(v - target) > 0.01]
+    settled = next((t for t, _ in measured if not outside or t > outside[-1]), None)
+    # the current ripples with the switching: its mean over the last half second, by the time each sample held
+    end = current[-1][0]
+    last = [(t, v) for t, v in current if t >= end - 0.5]
+    mean = sum(v * (later - t) for (t, v), (later, _) in zip(last, last[1:])) / (last[-1][0] - last[0][0])
+    print(f"{row}: {mean:.3f} A on average (asked {target - 0.5:.3f}), A1 {measured[-1][1]:.3f} on {target:.3f} at A0, "
+          f"there after {'never' if settled is None else f'{settled:.2f} s'}")
+    if settled is None or settled > SETTLED_WITHIN or abs(mean - (target - 0.5)) > 0.03:
+        fail(f"{row} doesn't hold {target - 0.5:.3f} A within {SETTLED_WITHIN} s")
 
 
 def main(argv):
@@ -184,9 +184,6 @@ def main(argv):
         source, target, seconds = rest
         # without the saved "on": the run is on this computer, whatever board the flow was left on
         flow(source, target, lambda f: f.update(run={"duration": float(seconds), "dt": f["run"]["dt"]}))
-    elif what == "on-station":
-        source, target, name, path = rest
-        flow(source, target, lambda f: f.update(station={"name": name, "path": path}))
     elif what == "free-port":
         free_port()
     elif what == "emulated":
