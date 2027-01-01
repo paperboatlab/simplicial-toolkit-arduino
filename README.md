@@ -12,7 +12,7 @@ Arduino® is a trademark of Arduino S.r.l.
 
 ## Use it
 
-You need an Arduino Uno R3, Paperboat 0.20.0 or newer and Simplicial 0.18.0 or newer, on Linux (x86_64, glibc 2.38 or
+You need an Arduino Uno R3, Paperboat 0.20.0 or newer and Simplicial 0.19.0 or newer, on Linux (x86_64, glibc 2.38 or
 newer, as Fedora, Ubuntu 24.04 and Debian 13 have) or on a Mac with Apple silicon (macOS 14 or newer). The compiler and
 the program that sends come with the package: you install nothing else.
 
