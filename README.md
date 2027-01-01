@@ -56,7 +56,7 @@ Simplicial's tests build every pin block for this board (`SIMPLICIAL` below is a
 AVR_GCC=<tools>/avr-gcc SIMPLICIAL="$SIMPLICIAL" tools/library.sh   # the library into board/, built again after a change
 cmake -S "$SIMPLICIAL/engine" -B build/engine -G Ninja -DCMAKE_BUILD_TYPE=Release -DPAPERBOAT_BUILD_TESTS=ON
 cmake --build build/engine -j4 --target paperboat_pins_tests
-export PAPERBOAT_TEST_PINS="knob=A0 turn=A5 dim=D6 a=D2 b=D3 button=D7 lamp=D8 trigger=D12 echo=D4 arm=D10 drive=D9"  # as the emulator has them
+export PAPERBOAT_TEST_PINS="knob=A0 turn=A1 dim=D6 a=D2 b=A2 button=D7 lamp=D8 trigger=A3 echo=A4 arm=A5 drive=D9"  # as the emulator has them
 PAPERBOAT_TEST_BOARD=$PWD/engine/toolkit/arduino PAPERBOAT_TEST_TOOLS=<tools> \
   PAPERBOAT_TEST_PROGRAMS=$PWD/build/written build/engine/tests/paperboat_pins_tests
 ```

@@ -10,6 +10,8 @@ baud = 500000  # exact with the 16 MHz clock, where 115200 is 2.1 % off
 volts = 5      # of a pin that is on; with bits and amps, for the board's model in Articula
 bits = 10      # of an analog reading
 amps = 0.02    # that a pin can give
+# how often each PWM pin switches as the library sets its timers: 8 bits at clk/64, and on D9 and D10 2000 counts at clk/8
+pwm_hz = { D3 = 976.6, D5 = 976.6, D6 = 976.6, D9 = 1000, D10 = 1000, D11 = 976.6 }
 tools = ["avr-gcc", "avrdude", "avr-emulator"]
 # the line every program written for this board begins with, as the licence has it
 notice = "Made with the Paperboat Simplicial Toolkit for Arduino. This program is generated code for noncommercial use only: neither the program nor a device that holds it may be sold. See LICENSE."
@@ -22,7 +24,7 @@ run_max = 0.5  # a run switches the outputs off after this long without the comp
 
 [pins]
 analog = ["A0", "A1", "A2", "A3", "A4", "A5"]
-digital = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13"]
+digital = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "A0", "A1", "A2", "A3", "A4", "A5"]
 pwm = ["D3", "D5", "D6", "D9", "D10", "D11"]
 interrupt = ["D2", "D3"]  # where an encoder's A can be
 

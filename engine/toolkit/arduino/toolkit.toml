@@ -4,4 +4,4 @@
 # Licence: the Paperboat Simplicial Toolkit for Arduino License, in the package's LICENSE.
 name = "arduino"
 version = "0.3.0"
-engine = "0.19.1"  # the first whose station schema accepts Motor rig's icon
+engine = "0.19.1"  # the first whose station schema accepts Motor rig's icon (0.19.0 added pwm_hz)
